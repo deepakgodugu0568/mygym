@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b2e">
+  <title>Admin dashboard | Northstar Fitness</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/main.js"></script>
+  <script defer src="js/dashboard.js"></script>
+</head>
+<body data-page="admin">
+  <div data-site-header></div>
+  <main class="container page-section" data-protected hidden>
+    <div class="page-heading"><div><p class="eyebrow">NORTHSTAR OPERATIONS</p><h1>Good morning, <span id="admin-name">team.</span></h1><p class="muted">A clear view of the people and sessions keeping the gym moving.</p></div><button id="refresh-admin" class="button button-outline" type="button">Refresh data ↻</button></div>
+    <div id="admin-message" class="inline-message" role="status" aria-live="polite"></div>
+    <section class="stat-grid admin-stats">
+      <article class="stat-card stat-card-accent"><span class="stat-label">MEMBERS</span><strong id="admin-member-count">—</strong><small>Member accounts</small></article>
+      <article class="stat-card"><span class="stat-label">TRAINERS</span><strong id="admin-trainer-count">—</strong><small>Coaching team</small></article>
+      <article class="stat-card"><span class="stat-label">CLASSES</span><strong id="admin-class-count">—</strong><small>On the schedule</small></article>
+      <article class="stat-card"><span class="stat-label">ACTIVE BOOKINGS</span><strong id="admin-booking-count">—</strong><small>Reserved class spots</small></article>
+    </section>
+    <nav class="section-tabs" aria-label="Administration sections">
+      <a href="#admin-members">Members</a><a href="#admin-trainers">Trainers</a><a href="#admin-plans">Plans</a><a href="#admin-classes">Classes</a><a href="#admin-bookings">Bookings</a><a href="#admin-attendance">Attendance</a>
+    </nav>
+
+    <section id="admin-members" class="admin-section panel">
+      <div class="panel-heading"><div><p class="eyebrow">PEOPLE FIRST</p><h2>Members</h2></div><span class="muted">Create, edit or remove a member account.</span></div>
+      <form id="member-form" class="admin-form">
+        <input id="member-id" type="hidden">
+        <label>Name<input id="member-name" required maxlength="100" autocomplete="name"></label>
+        <label>Email<input id="member-email" required type="email" autocomplete="email"></label>
+        <label>Phone<input id="member-phone" maxlength="30" type="tel" autocomplete="tel"></label>
+        <label id="member-password-label">Temporary password<input id="member-password" type="password" minlength="8" autocomplete="new-password"></label>
+        <div class="form-actions"><button class="button button-primary" type="submit" id="member-submit">Add member</button><button class="button button-quiet" type="button" data-reset-form="member-form">Clear</button></div>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Joined</th><th>Actions</th></tr></thead><tbody id="members-table"><tr><td colspan="5" class="table-empty">Loading members…</td></tr></tbody></table></div>
+    </section>
+
+    <section id="admin-trainers" class="admin-section panel">
+      <div class="panel-heading"><div><p class="eyebrow">COACHING TEAM</p><h2>Trainers</h2></div><span class="muted">New trainers get a trainer login.</span></div>
+      <form id="trainer-form" class="admin-form admin-form-wide">
+        <input id="trainer-id" type="hidden">
+        <label>Name<input id="trainer-name" required maxlength="100"></label>
+        <label>Email<input id="trainer-email" required type="email"></label>
+        <label>Phone<input id="trainer-phone" maxlength="30" type="tel"></label>
+        <label id="trainer-password-label">Temporary password<input id="trainer-password" type="password" minlength="8" autocomplete="new-password"></label>
+        <label>Specialization<input id="trainer-specialization" required maxlength="120" placeholder="Strength, yoga…"></label>
+        <label>Experience (years)<input id="trainer-experience" type="number" min="0" step="1" value="0"></label>
+        <label class="field-span">Availability <span class="label-optional">(comma-separated days or times)</span><input id="trainer-availability" placeholder="Monday, Wednesday"></label>
+        <label class="field-span">Description<textarea id="trainer-description" rows="2" maxlength="2000"></textarea></label>
+        <div class="form-actions field-span"><button class="button button-primary" type="submit" id="trainer-submit">Add trainer</button><button class="button button-quiet" type="button" data-reset-form="trainer-form">Clear</button></div>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Trainer</th><th>Specialization</th><th>Experience</th><th>Availability</th><th>Actions</th></tr></thead><tbody id="trainers-table"><tr><td colspan="5" class="table-empty">Loading trainers…</td></tr></tbody></table></div>
+    </section>
+
+    <section id="admin-plans" class="admin-section panel">
+      <div class="panel-heading"><div><p class="eyebrow">MEMBERSHIP OPTIONS</p><h2>Plans</h2></div><span class="muted">Duration is measured in days.</span></div>
+      <form id="plan-form" class="admin-form">
+        <input id="plan-id" type="hidden">
+        <label>Plan name<input id="plan-name" required maxlength="100"></label>
+        <label>Price<input id="plan-price" required type="number" min="0" step="0.01"></label>
+        <label>Duration (days)<input id="plan-duration" required type="number" min="1" step="1"></label>
+        <label>Status<select id="plan-status"><option value="active">Active</option><option value="inactive">Inactive</option></select></label>
+        <label class="field-span">Description<textarea id="plan-description" rows="2" maxlength="2000"></textarea></label>
+        <label class="field-span">Features <span class="label-optional">(one per line)</span><textarea id="plan-features" rows="3" placeholder="Gym floor access&#10;Group classes"></textarea></label>
+        <div class="form-actions field-span"><button class="button button-primary" type="submit" id="plan-submit">Create plan</button><button class="button button-quiet" type="button" data-reset-form="plan-form">Clear</button></div>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Plan</th><th>Price</th><th>Duration</th><th>Status</th><th>Actions</th></tr></thead><tbody id="plans-table"><tr><td colspan="5" class="table-empty">Loading plans…</td></tr></tbody></table></div>
+    </section>
+
+    <section id="admin-classes" class="admin-section panel">
+      <div class="panel-heading"><div><p class="eyebrow">THE WEEK AHEAD</p><h2>Classes</h2></div><span class="muted">Class times use the server's local timezone.</span></div>
+      <form id="gym-class-form" class="admin-form admin-form-wide">
+        <input id="gym-class-id" type="hidden">
+        <label>Class name<input id="gym-class-name" required maxlength="120"></label>
+        <label>Trainer<select id="gym-class-trainer" required><option value="">Choose trainer</option></select></label>
+        <label>Date<input id="gym-class-date" required type="date"></label>
+        <label>Starts at<input id="gym-class-start" required type="time"></label>
+        <label>Ends at<input id="gym-class-end" required type="time"></label>
+        <label>Capacity<input id="gym-class-capacity" required type="number" min="1" step="1"></label>
+        <label>Intensity<select id="gym-class-intensity"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></label>
+        <label class="field-span">Description<textarea id="gym-class-description" rows="2" maxlength="2000"></textarea></label>
+        <div class="form-actions field-span"><button class="button button-primary" type="submit" id="gym-class-submit">Create class</button><button class="button button-quiet" type="button" data-reset-form="gym-class-form">Clear</button></div>
+      </form>
+      <div class="table-wrap"><table><thead><tr><th>Class</th><th>Trainer</th><th>Date & time</th><th>Places</th><th>Actions</th></tr></thead><tbody id="classes-table"><tr><td colspan="5" class="table-empty">Loading classes…</td></tr></tbody></table></div>
+    </section>
+
+    <section id="admin-bookings" class="admin-section panel">
+      <div class="panel-heading"><div><p class="eyebrow">RESERVED SPOTS</p><h2>Bookings</h2></div><span class="muted">Deleting an active booking restores class capacity.</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Member</th><th>Class</th><th>Booked on</th><th>Status</th><th>Actions</th></tr></thead><tbody id="bookings-table"><tr><td colspan="5" class="table-empty">Loading bookings…</td></tr></tbody></table></div>
+    </section>
+
+    <section id="admin-attendance" class="admin-section panel">
+      <div class="panel-heading"><div><p class="eyebrow">SHOWING UP</p><h2>Attendance</h2></div><button id="attendance-report" class="button button-outline" type="button">Create this month's CSV ↗</button></div>
+      <p id="report-message" class="inline-message" role="status" aria-live="polite"></p>
+      <div class="table-wrap"><table><thead><tr><th>Member</th><th>Class</th><th>Trainer</th><th>Date</th><th>Status</th></tr></thead><tbody id="admin-attendance-table"><tr><td colspan="5" class="table-empty">Loading attendance…</td></tr></tbody></table></div>
+      <p class="fine-print">Attendance records are read-only for admins through the available API. Assigned trainers record attendance from their dashboard.</p>
+    </section>
+  </main>
+  <div data-site-footer></div>
+</body>
+</html>

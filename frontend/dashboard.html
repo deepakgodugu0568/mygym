@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b2e">
+  <title>Your dashboard | Northstar Fitness</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/main.js"></script>
+  <script defer src="js/dashboard.js"></script>
+</head>
+<body data-page="dashboard">
+  <div data-site-header></div>
+  <main class="container page-section" data-protected hidden>
+    <div class="page-heading"><div><p class="eyebrow">YOUR NORTHSTAR</p><h1>Hey, <span id="member-name">member</span>.</h1><p class="muted">A little progress adds up. Here's your week at a glance.</p></div><a class="button button-primary" href="classes.html">Find a class <span>↗</span></a></div>
+    <div id="dashboard-message" class="inline-message" role="status" aria-live="polite"></div>
+    <section class="stat-grid">
+      <article class="stat-card stat-card-accent"><span class="stat-label">MEMBERSHIP</span><strong id="membership-status">Loading</strong><small id="membership-plan">Checking your plan…</small></article>
+      <article class="stat-card"><span class="stat-label">EXPIRES</span><strong id="membership-expiry">—</strong><small>Your current membership</small></article>
+      <article class="stat-card"><span class="stat-label">YOUR BOOKINGS</span><strong id="booking-count">—</strong><small>Classes on your schedule</small></article>
+      <article class="stat-card"><span class="stat-label">CLASSES AVAILABLE</span><strong id="available-count">—</strong><small>Find your next session</small></article>
+    </section>
+    <div class="dashboard-grid">
+      <section class="panel"><div class="panel-heading"><div><p class="eyebrow">ON THE CALENDAR</p><h2>Upcoming classes</h2></div><a class="text-link" href="bookings.html">All bookings ↗</a></div><div id="dashboard-bookings" class="list-stack"><p class="muted">Loading your bookings…</p></div></section>
+      <section class="panel"><div class="panel-heading"><div><p class="eyebrow">SHOWING UP</p><h2>Recent attendance</h2></div><a class="text-link" href="attendance.html">View all ↗</a></div><div id="dashboard-attendance" class="list-stack"><p class="muted">Loading attendance…</p></div></section>
+    </div>
+    <section class="panel panel-classes"><div class="panel-heading"><div><p class="eyebrow">MAKE IT A GOOD ONE</p><h2>Classes to explore</h2></div><a class="text-link" href="classes.html">Browse schedule ↗</a></div><div id="dashboard-classes" class="card-grid card-grid-three"></div></section>
+  </main>
+  <div data-site-footer></div>
+</body>
+</html>

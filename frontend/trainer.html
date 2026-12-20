@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b2e">
+  <title>Trainer dashboard | Northstar Fitness</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/main.js"></script>
+  <script defer src="js/dashboard.js"></script>
+  <script defer src="js/attendance.js"></script>
+</head>
+<body data-page="trainer">
+  <div data-site-header></div>
+  <main class="container page-section" data-protected hidden>
+    <div class="page-heading"><div><p class="eyebrow">COACHING AT NORTHSTAR</p><h1>Let's make it <span>count.</span></h1><p class="muted">Your classes, the people showing up and your attendance records.</p></div><button id="refresh-trainer" class="button button-outline" type="button">Refresh ↻</button></div>
+    <div id="trainer-dashboard-message" class="inline-message" role="status" aria-live="polite"></div>
+    <section class="stat-grid">
+      <article class="stat-card stat-card-accent"><span class="stat-label">ASSIGNED CLASSES</span><strong id="trainer-class-count">—</strong><small>Your schedule</small></article>
+      <article class="stat-card"><span class="stat-label">REGISTERED MEMBERS</span><strong id="trainer-member-count">—</strong><small>Active class bookings</small></article>
+      <article class="stat-card"><span class="stat-label">ATTENDANCE RECORDS</span><strong id="trainer-attendance-count">—</strong><small>Sessions recorded</small></article>
+      <article class="stat-card"><span class="stat-label">YOUR ROLE</span><strong>Trainer</strong><small>Coach your classes</small></article>
+    </section>
+    <section class="panel"><div class="panel-heading"><div><p class="eyebrow">ON YOUR SCHEDULE</p><h2>Assigned classes</h2></div></div><div id="trainer-classes" class="card-grid card-grid-three"></div></section>
+    <div class="dashboard-grid">
+      <section class="panel"><div class="panel-heading"><div><p class="eyebrow">READY TO TRAIN</p><h2>Registered members</h2></div></div><div id="trainer-members" class="list-stack"></div></section>
+      <section class="panel"><div class="panel-heading"><div><p class="eyebrow">MARK ATTENDANCE</p><h2>Record a session</h2></div></div>
+        <div id="trainer-attendance-message" class="form-message" role="status" aria-live="polite"></div>
+        <form id="trainer-attendance-form">
+          <label for="attendance-class-select">Assigned class</label><select id="attendance-class-select" required><option value="">Choose a class</option></select>
+          <label for="attendance-member-select">Registered member</label><select id="attendance-member-select" required disabled><option value="">Choose a member</option></select>
+          <label for="attendance-status-select">Status</label><select id="attendance-status-select"><option value="present">Present</option><option value="absent">Absent</option></select>
+          <button class="button button-primary button-full" type="submit">Save attendance <span>→</span></button>
+        </form>
+      </section>
+    </div>
+    <section class="panel"><div class="panel-heading"><div><p class="eyebrow">RECENT SESSIONS</p><h2>Attendance history</h2></div></div><div class="table-wrap"><table><thead><tr><th>Member</th><th>Class</th><th>Date</th><th>Status</th></tr></thead><tbody id="trainer-attendance-history"><tr><td colspan="4" class="table-empty">Loading attendance…</td></tr></tbody></table></div></section>
+  </main>
+  <div data-site-footer></div>
+</body>
+</html>

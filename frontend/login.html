@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b2e">
+  <title>Sign in | Northstar Fitness</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/main.js"></script>
+  <script defer src="js/auth.js"></script>
+</head>
+<body data-page="login">
+  <div data-site-header></div>
+  <main class="auth-layout">
+    <aside class="auth-aside"><p class="eyebrow">GOOD TO SEE YOU</p><h1>Your next<br>chapter starts<br><span>here.</span></h1><p>Pick up where you left off. Your classes, your progress, your people.</p><div class="auth-aside-mark">NS<span> / MOVE WITH PURPOSE</span></div></aside>
+    <section class="auth-card">
+      <a class="back-link" href="index.html">← Back home</a>
+      <p class="eyebrow">MEMBER ACCESS</p><h2>Welcome back.</h2><p class="muted">Sign in to continue to your Northstar space.</p>
+      <div id="auth-message" class="form-message" role="status" aria-live="polite"></div>
+      <form id="login-form" novalidate>
+        <label for="email">Email address</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Your password" required>
+        <button class="button button-primary button-full" type="submit">Sign in <span>→</span></button>
+      </form>
+      <p class="auth-switch">New to Northstar? <a href="register.html">Create an account</a></p>
+    </section>
+  </main>
+  <div data-site-footer></div>
+</body>
+</html>

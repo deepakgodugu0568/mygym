@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b2e">
+  <title>Classes | Northstar Fitness</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script defer src="js/main.js"></script>
+  <script defer src="js/classes.js"></script>
+</head>
+<body data-page="classes">
+  <div data-site-header></div>
+  <main class="container page-section">
+    <div class="page-heading"><div><p class="eyebrow">FIND YOUR KIND OF MOVEMENT</p><h1>Make time to <span>move.</span></h1><p class="muted">Strength, sweat, stretch or something new. There's a spot for you.</p></div></div>
+    <form id="class-filters" class="filter-bar">
+      <label class="filter-search"><span>Search classes</span><input id="class-search" type="search" placeholder="Try strength or yoga"></label>
+      <label><span>Coach</span><select id="trainer-filter"><option value="">All coaches</option></select></label>
+      <label><span>Date</span><input id="date-filter" type="date"></label>
+      <label><span>Intensity</span><select id="intensity-filter"><option value="">Any level</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></label>
+      <label><span>Sort by</span><select id="sort-filter"><option value="date">Soonest</option><option value="date-desc">Latest</option><option value="available">Most spots</option></select></label>
+      <button class="button button-dark filter-submit" type="submit">Apply filters</button>
+    </form>
+    <div id="classes-message" class="inline-message" role="status" aria-live="polite"></div>
+    <section id="classes-list" class="card-grid card-grid-three" aria-live="polite"><div class="loading-card">Loading the schedule…</div></section>
+  </main>
+  <div data-site-footer></div>
+</body>
+</html>

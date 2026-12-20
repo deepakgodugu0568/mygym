@@ -1,0 +1,5 @@
+.env
+node_modules/
+receipts/*.json
+exports/*.csv
+logs/*.json
