@@ -1,5 +1,8 @@
 (() => {
-  const API_URL = "http://localhost:5000/api";
+  const isLocalDevelopment = ["localhost", "127.0.0.1"].includes(location.hostname);
+  const API_URL = isLocalDevelopment && location.port !== "5000"
+    ? "http://localhost:5000/api"
+    : new URL("/api", location.origin).toString();
   const TOKEN_KEY = "northstarToken";
   const USER_KEY = "northstarUser";
   const loginPage = ["login.html", "register.html"];
@@ -72,7 +75,7 @@
       if (controller.signal.aborted) {
         throw new ApiError("The request timed out. Check whether it completed before trying again.", 0);
       }
-      throw new ApiError("Can't reach the gym server. Check that the backend is running at localhost:5000.", 0);
+      throw new ApiError("Can't reach the gym server. Check your connection and deployment status.", 0);
     } finally {
       clearTimeout(timeout);
     }

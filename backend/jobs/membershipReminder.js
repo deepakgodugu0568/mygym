@@ -1,30 +1,23 @@
 const cron = require('node-cron');
-const fs = require('node:fs/promises');
-const path = require('node:path');
 const Membership = require('../models/Membership');
-
-const logsDirectory = path.resolve(__dirname, '..', 'logs');
+const MembershipReminder = require('../models/MembershipReminder');
 
 async function writeReminderOnce(membership, reminderDate) {
-  const filename = `membership-${membership._id}-${reminderDate}.json`;
-  const entry = {
-    membershipId: String(membership._id),
-    memberId: String(membership.user),
-    expiresAt: membership.endDate,
-    reminderDate,
-    generatedAt: new Date().toISOString()
-  };
   try {
-    await fs.writeFile(path.join(logsDirectory, filename), `${JSON.stringify(entry)}\n`, { flag: 'wx' });
+    await MembershipReminder.create({
+      membership: membership._id,
+      member: membership.user,
+      expiresAt: membership.endDate,
+      reminderDate
+    });
     return true;
   } catch (error) {
-    if (error.code === 'EEXIST') return false;
+    if (error.code === 11000) return false;
     throw error;
   }
 }
 
 async function checkExpiringMemberships() {
-  await fs.mkdir(logsDirectory, { recursive: true });
   const now = new Date();
   await Membership.updateMany({ status: 'active', endDate: { $lte: now } }, { $set: { status: 'expired' } });
   const reminderLimit = new Date(now);

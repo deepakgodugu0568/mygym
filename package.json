@@ -1,0 +1,16 @@
+{
+  "name": "gym-membership-management-system",
+  "private": true,
+  "workspaces": [
+    "backend"
+  ],
+  "scripts": {
+    "build": "node scripts/build-frontend.js",
+    "create-admin": "npm --workspace backend run create-admin",
+    "start": "npm --workspace backend start",
+    "test": "npm --workspace backend test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

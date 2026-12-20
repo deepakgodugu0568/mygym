@@ -33,11 +33,11 @@ exports.mine = asyncHandler(async (req, res) => {
 
 exports.getReceipt = asyncHandler(async (req, res) => {
   const filter = req.user.role === 'admin' ? { _id: req.params.id } : { _id: req.params.id, user: req.user._id };
-  const membership = await Membership.findOne(filter);
+  const membership = await Membership.findOne(filter).select('+receiptData');
   if (!membership) throw new AppError('Membership not found', 404);
-  if (!membership.receiptPath) throw new AppError('Receipt is not available', 404);
+  if (!membership.receiptPath && !membership.receiptData) throw new AppError('Receipt is not available', 404);
   try {
-    const receipt = await readReceipt(membership._id);
+    const receipt = await readReceipt(membership);
     res.json({ success: true, data: { receipt } });
   } catch (error) {
     if (error.code === 'ENOENT') throw new AppError('Receipt file is missing', 404);

@@ -1,6 +1,7 @@
 const { after, before, test } = require('node:test');
 const assert = require('node:assert/strict');
 process.env.JWT_SECRET = 'test-only-secret-with-at-least-32-characters';
+process.env.CRON_SECRET = 'test-only-cron-secret';
 const { app } = require('../server');
 
 let server;
@@ -27,6 +28,16 @@ test('status endpoint returns the documented success payload', async () => {
     success: true,
     message: 'Gym Management System is running successfully'
   });
+});
+
+test('serves the frontend homepage from the Express app', async () => {
+  const response = await fetch(`${baseUrl}/index.html`);
+  assert.equal(response.status, 200);
+  assert.match(await response.text(), /Northstar Fitness/);
+});
+
+test('root deployment entry exports the Express application', () => {
+  assert.equal(require('../../server'), app);
 });
 
 test('unknown API routes return a JSON 404 response', async () => {
@@ -76,6 +87,12 @@ test('Razorpay order creation rejects requests without member authentication', a
 
 test('pending payment lookup rejects requests without member authentication', async () => {
   const response = await fetch(`${baseUrl}/api/payments/pending`);
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { success: false, message: 'Authentication required' });
+});
+
+test('scheduled reminder endpoint rejects requests without the cron secret', async () => {
+  const response = await fetch(`${baseUrl}/api/cron/membership-reminders`);
   assert.equal(response.status, 401);
   assert.deepEqual(await response.json(), { success: false, message: 'Authentication required' });
 });

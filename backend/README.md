@@ -4,35 +4,59 @@
 
 1. Install Node.js 20 or newer.
 2. Create a MongoDB Atlas cluster, create a database user, and allow your development IP address under **Network Access**.
-3. If `.env` does not exist, copy `.env.example` to `.env`; otherwise update the existing file. Replace the Atlas URI credentials/cluster/database and set a random `JWT_SECRET` of at least 32 characters. Keep `.env` private.
-4. Create Razorpay **Test Mode** API keys in the Razorpay Dashboard and set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in `.env`. Never expose or commit the secret. Razorpay Checkout uses the key ID; all order creation and signature verification happen on the backend.
-5. From this directory run `npm install`.
-6. Configure `ADMIN_NAME`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` in `.env`, then provision the first administrator with `npm run create-admin`.
-7. Start the API with `npm start` (or `npm run dev`). It listens on port 5000 unless `PORT` is set.
+3. If `backend/.env` does not exist, copy `backend/.env.example` to `backend/.env`; otherwise update the existing file. Replace the Atlas URI credentials/cluster/database and set a random `JWT_SECRET` of at least 32 characters. Keep `.env` private.
+4. Create Razorpay **Test Mode** API keys in the Razorpay Dashboard and set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in `backend/.env`. Never expose or commit the secret. Razorpay Checkout uses the key ID; all order creation and signature verification happen on the backend.
+5. From the repository root run `npm install`.
+6. Configure `ADMIN_NAME`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` in `backend/.env`, then provision the first administrator with `npm run create-admin`.
+7. Start the app with `npm start` (or `npm --workspace backend run dev`). It listens on port 5000 unless `PORT` is set. You can serve the frontend from that server at `http://localhost:5000/` or run `frontend/` through VS Code Live Server.
 
 The database connection is created by `config/db.js` using `MONGODB_URI`; the server only begins listening after MongoDB connects. Set `CORS_ORIGIN` to a comma-separated list of trusted frontend origins.
 
 ## File guide
 
-- `server.js`: loads environment variables, configures Helmet/CORS/JSON parsing, mounts routes, exposes the health endpoint, connects the database, and starts the reminder job.
+- `server.js`: loads environment variables, configures Helmet/CORS/JSON parsing, mounts routes and local static frontend assets, exposes the health endpoint, connects the database, and starts the local reminder job.
 - `config/db.js`: MongoDB Atlas connection.
 - `models/`: Mongoose schemas, references, uniqueness constraints, password hashing, and model validation.
 - `controllers/`: request handling and gym business rules.
 - `routes/`: endpoint declarations, request validation, and role access.
 - `middleware/`: JWT authentication, role authorization, and JSON error handling.
 - `utils/asyncHandler.js`, `appError.js`, and `validators.js`: async error forwarding, HTTP errors, and validation responses.
-- `utils/receiptGenerator.js`: writes and reads membership receipt JSON using `fs`; receipt lookup is scoped to the signed-in member or an administrator.
+- `utils/receiptGenerator.js`: creates membership receipt JSON; local development also writes a copy with `fs`, while production receipt data is stored in MongoDB for serverless durability. Receipt lookup is scoped to the signed-in member or an administrator.
 - `config/razorpay.js`, `controllers/paymentController.js`, and `models/Payment.js`: create server-side Razorpay orders, verify captured payments, and keep an auditable payment-to-membership record.
 - `services/membershipService.js`: activates paid memberships and generates their receipts; direct membership grants are restricted to administrators.
-- `utils/attendanceExporter.js`: reads monthly attendance and pipes a Readable stream through the `json2csv` Transform into a file Writable stream.
-- `jobs/membershipReminder.js`: daily expiration check; exclusive file creation in `logs/` prevents duplicate reminders for the same membership on the same date.
+- `utils/attendanceExporter.js`: reads monthly attendance and pipes a Readable stream through the `json2csv` Transform; local development writes a CSV file, while Vercel stores the report in MongoDB.
+- `jobs/membershipReminder.js`: daily expiration check; a MongoDB unique index prevents duplicate reminders for the same membership on the same date.
 - `scripts/createAdmin.js`: provisions an administrator from environment variables; public registration always creates a member.
-- `receipts/`, `exports/`, and `logs/`: generated runtime files. `uploads/` is reserved for future user-provided files.
-- `test/server.test.js` and `test/razorpayUtils.test.js`: API smoke tests, payment authorization checks, amount conversion, and Razorpay signature verification.
+- `receipts/` and `exports/`: local runtime files. Vercel stores receipts, reports, and reminder records in MongoDB because function filesystems are temporary.
+- `test/server.test.js`, `test/receiptGenerator.test.js`, `test/errorMiddleware.test.js`, and `test/razorpayUtils.test.js`: API smoke tests, serverless receipt behavior, payment authorization checks, amount conversion, and Razorpay signature verification.
 
 Plan `duration` is measured in days. Class dates are ISO-8601 dates/timestamps, and class times use 24-hour `HH:mm` in the API server's local timezone. Booking is closed once the class start time has passed.
 Membership plans must cost at least ₹1.00. The member checkout amount is calculated from the plan in the backend; the browser cannot choose the amount. Members cannot activate a membership with `POST /api/memberships`—that grant endpoint is admin-only.
 Plans are displayed from lowest to highest price, but members may choose any active plan. A member can have only one active membership; they can select another plan after it expires. If a checkout is left pending, the selected plan can be resumed and another checkout is blocked until it is resolved.
+
+## Deploy the complete app on Vercel
+
+The repository root is the Vercel project root. Vercel detects the root `server.js` Express app, serves the frontend copied into `public/` during the build, and routes the same-origin `/api` requests to Express.
+
+In Vercel's **Build and Output Settings**, use:
+
+- **Framework Preset:** Express (or allow Vercel to detect Express)
+- **Build Command:** `npm run build`
+- **Output Directory:** leave unset / `N/A`
+- **Install Command:** `npm install`
+- **Root Directory:** repository root (`.`)
+
+Add these environment variables to the Vercel project before deploying:
+
+- `MONGODB_URI`: MongoDB Atlas connection string
+- `JWT_SECRET`: a random secret of at least 32 characters
+- `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`: use Razorpay Test Mode while testing
+- `CRON_SECRET`: random letters and numbers, at least 16 characters; Vercel sends it as a bearer token to the scheduled route
+- `CORS_ORIGIN`: your Vercel site origin, for example `https://your-project.vercel.app`
+
+Vercel's daily Cron calls `/api/cron/membership-reminders` at 03:30 UTC (09:00 India Standard Time). Cron runs on production deployments. Do not start `node-cron` as a Vercel background process; it remains enabled only for local `npm start`.
+
+The frontend uses `http://localhost:5000/api` on localhost and same-origin `/api` after deployment. Receipts and attendance CSV reports are stored in MongoDB in production, not on Vercel's temporary filesystem. Monthly CSV reports larger than 12 MiB are rejected to stay below MongoDB's document-size limit.
 
 ## Authentication and response format
 
@@ -72,6 +96,7 @@ Successful endpoints use `{ success: true, message?, count?, data? }`; failures 
 | `GET /api/attendance/my-attendance` | Member | View personal attendance |
 | `GET /api/attendance/report?year=2026&month=1` | Admin | Generate monthly CSV and return its download URL |
 | `GET /api/attendance/report/:filename` | Admin | Download a generated report |
+| `GET /api/cron/membership-reminders` | Vercel Cron only | Check expiring memberships; requires `Authorization: Bearer <CRON_SECRET>` |
 | `GET /api/status` | Public | Health/status JSON |
 
 Class listing supports `search` (or `name`), `trainer`, `date` (one calendar day), `intensity` (`low`, `medium`, `high`), and `sort` (`date`, `date-desc`, `capacity`, `available`). Capacity sorting orders by available places, highest first.

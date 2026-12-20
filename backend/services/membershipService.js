@@ -36,7 +36,9 @@ async function activateMembership({ user, plan, startDate = new Date(), duration
       amountPaise: payment.amountPaise,
       currency: payment.currency
     } : undefined;
-    membership.receiptPath = await generateReceipt(membership, user, plan, receiptPayment);
+    const receipt = await generateReceipt(membership, user, plan, receiptPayment);
+    membership.receiptPath = receipt.receiptPath;
+    membership.receiptData = receipt.receiptData;
     await membership.save();
   } catch (error) {
     await Membership.deleteOne({ _id: membership._id });

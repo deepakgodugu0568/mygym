@@ -1,6 +1,5 @@
 const express = require('express');
-const { body, param, query } = require('express-validator');
-const path = require('node:path');
+const { body, query } = require('express-validator');
 const attendanceController = require('../controllers/attendanceController');
 const protect = require('../middleware/authMiddleware');
 const authorize = require('../middleware/roleMiddleware');
@@ -15,15 +14,7 @@ router.get('/report', authorize('admin'),
   validateRequest,
   attendanceController.exportMonthly
 );
-router.get('/report/:filename', authorize('admin'), (req, res, next) => {
-  if (!/^attendance-\d{4}-(0[1-9]|1[0-2])\.csv$/.test(req.params.filename)) {
-    return res.status(400).json({ success: false, message: 'Invalid report filename' });
-  }
-  const filePath = path.resolve(__dirname, '..', 'exports', req.params.filename);
-  return res.download(filePath, req.params.filename, (error) => {
-    if (error) next(error);
-  });
-});
+router.get('/report/:filename', authorize('admin'), attendanceController.downloadMonthlyReport);
 router.post('/', authorize('trainer'),
   body('member').isMongoId(),
   body('gymClass').isMongoId(),

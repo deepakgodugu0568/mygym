@@ -7,8 +7,17 @@ const membershipSchema = new mongoose.Schema({
   startDate: { type: Date, required: true },
   endDate: { type: Date, required: true },
   status: { type: String, enum: ['active', 'expired', 'cancelled'], default: 'active', index: true },
-  receiptPath: { type: String, default: '' }
-}, { timestamps: true });
+  receiptPath: { type: String, default: '' },
+  receiptData: { type: mongoose.Schema.Types.Mixed, default: null, select: false }
+}, {
+  timestamps: true,
+  toJSON: {
+    transform(_document, result) {
+      delete result.receiptData;
+      return result;
+    }
+  }
+});
 
 membershipSchema.pre('validate', function validateDateRange() {
   if (this.startDate && this.endDate && this.endDate <= this.startDate) {

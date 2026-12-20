@@ -1,4 +1,6 @@
+const path = require('node:path');
 const Attendance = require('../models/Attendance');
+const AttendanceReport = require('../models/AttendanceReport');
 const Booking = require('../models/Booking');
 const GymClass = require('../models/Class');
 const Trainer = require('../models/Trainer');
@@ -61,5 +63,21 @@ exports.exportMonthly = asyncHandler(async (req, res) => {
     success: true,
     message: 'Monthly attendance report generated',
     data: { filename: report.filename, recordCount: report.recordCount, downloadUrl: `/api/attendance/report/${report.filename}` }
+  });
+});
+
+exports.downloadMonthlyReport = asyncHandler(async (req, res, next) => {
+  if (!/^attendance-\d{4}-(0[1-9]|1[0-2])\.csv$/.test(req.params.filename)) {
+    throw new AppError('Invalid report filename', 400);
+  }
+  if (process.env.VERCEL) {
+    const report = await AttendanceReport.findOne({ filename: req.params.filename }).select('filename csvContent');
+    if (!report) throw new AppError('Attendance report not found', 404);
+    res.type('text/csv').attachment(report.filename).send(report.csvContent);
+    return;
+  }
+  const filePath = path.resolve(__dirname, '..', 'exports', req.params.filename);
+  res.download(filePath, req.params.filename, (error) => {
+    if (error) next(error);
   });
 });
