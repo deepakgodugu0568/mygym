@@ -36,8 +36,27 @@ test('serves the frontend homepage from the Express app', async () => {
   assert.match(await response.text(), /Northstar Fitness/);
 });
 
-test('root deployment entry exports the Express application', () => {
-  assert.equal(require('../../server'), app);
+test('root deployment entry serves the backend Express application', async () => {
+  const deploymentApp = require('../../server');
+  const deploymentServer = deploymentApp.listen(0, '127.0.0.1');
+
+  await new Promise((resolve, reject) => {
+    deploymentServer.once('listening', resolve);
+    deploymentServer.once('error', reject);
+  });
+
+  try {
+    const response = await fetch(`http://127.0.0.1:${deploymentServer.address().port}/api/status`);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), {
+      success: true,
+      message: 'Gym Management System is running successfully'
+    });
+  } finally {
+    await new Promise((resolve, reject) => {
+      deploymentServer.close((error) => error ? reject(error) : resolve());
+    });
+  }
 });
 
 test('unknown API routes return a JSON 404 response', async () => {

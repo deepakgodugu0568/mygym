@@ -4,6 +4,9 @@
   "workspaces": [
     "backend"
   ],
+  "dependencies": {
+    "express": "^5.3.0"
+  },
   "scripts": {
     "build": "node scripts/build-frontend.js",
     "create-admin": "npm --workspace backend run create-admin",
