@@ -739,8 +739,8 @@ td .table-secondary { display: block; margin-top: 3px; color: #8993a1; font-size
     line-height: 1;
   }
   .account-dialog-profile {
-    display: grid;
-    grid-template-columns: 128px 1fr;
+    display: grid !important;
+    grid-template-columns: 128px minmax(0, 1fr) !important;
     align-items: center;
     gap: 18px;
     min-height: 150px;
@@ -793,9 +793,11 @@ td .table-secondary { display: block; margin-top: 3px; color: #8993a1; font-size
   }
   .member-account-avatar {
     display: grid;
-    width: 112px;
-    height: 112px;
-    flex: 0 0 112px;
+    width: 112px !important;
+    height: 112px !important;
+    min-width: 112px !important;
+    min-height: 112px !important;
+    flex: 0 0 112px !important;
     place-items: center;
     border: 4px solid #fffdf8;
     outline: 1px solid #d7cebf;
@@ -823,8 +825,8 @@ td .table-secondary { display: block; margin-top: 3px; color: #8993a1; font-size
   }
   .member-account-avatar-image {
     display: block;
-    width: 112px;
-    height: 112px;
+    width: 112px !important;
+    height: 112px !important;
     border-radius: 50%;
     object-fit: cover;
   }
@@ -872,7 +874,7 @@ td .table-secondary { display: block; margin-top: 3px; color: #8993a1; font-size
     .account-form .form-actions { grid-column: auto; }
     .account-dialog { width: min(520px, calc(100vw - 20px)); }
     .account-dialog-card { padding: 20px; }
-    .account-dialog-profile { grid-template-columns: 96px 1fr; padding: 14px; }
+    .account-dialog-profile { grid-template-columns: 112px minmax(0, 1fr) !important; padding: 14px; }
     .account-profile-main .profile-picture-button { width: 96px; }
     .account-dialog-grid { grid-template-columns: 1fr; }
     .account-fields { grid-template-columns: 1fr; }
