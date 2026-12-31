@@ -36,6 +36,33 @@
     </article>`;
   }
 
+  function ensureRazorpayLoaded() {
+    if (typeof window.Razorpay === "function") return Promise.resolve();
+    return new Promise((resolve, reject) => {
+      let script = document.querySelector('script[data-razorpay-checkout]');
+      if (!script) {
+        script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.dataset.razorpayCheckout = "true";
+        document.head.appendChild(script);
+      }
+      const timeout = setTimeout(
+        () => reject(new Error("Razorpay Checkout timed out. Check your internet connection and try again.")),
+        15000
+      );
+      script.addEventListener("load", () => {
+        clearTimeout(timeout);
+        typeof window.Razorpay === "function"
+          ? resolve()
+          : reject(new Error("Razorpay Checkout did not initialize."));
+      }, { once: true });
+      script.addEventListener("error", () => {
+        clearTimeout(timeout);
+        reject(new Error("Razorpay Checkout could not load. Check your internet connection and try again."));
+      }, { once: true });
+    });
+  }
+
   async function loadPlans() {
     const target = document.getElementById("plans-list");
     const message = document.getElementById("plans-message");
@@ -117,33 +144,6 @@
       app.setMessage(message, error.message, "error");
     }
 
-    function ensureRazorpayLoaded() {
-      if (typeof window.Razorpay === "function") return Promise.resolve();
-      return new Promise((resolve, reject) => {
-        let script = document.querySelector('script[data-razorpay-checkout]');
-        if (!script) {
-          script = document.createElement("script");
-          script.src = "https://checkout.razorpay.com/v1/checkout.js";
-          script.dataset.razorpayCheckout = "true";
-          document.head.appendChild(script);
-        }
-        const timeout = setTimeout(
-          () => reject(new Error("Razorpay Checkout timed out. Check your internet connection and try again.")),
-          15000
-        );
-        script.addEventListener("load", () => {
-          clearTimeout(timeout);
-          typeof window.Razorpay === "function"
-            ? resolve()
-            : reject(new Error("Razorpay Checkout did not initialize."));
-        }, { once: true });
-        script.addEventListener("error", () => {
-          clearTimeout(timeout);
-          reject(new Error("Razorpay Checkout could not load. Check your internet connection and try again."));
-        }, { once: true });
-        if (typeof window.Razorpay === "function") resolve();
-      });
-    }
   }
 
   document.addEventListener("DOMContentLoaded", () => {
