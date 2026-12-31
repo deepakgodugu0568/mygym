@@ -183,7 +183,7 @@
           method: {
             card: true,
             upi: true,
-            netbanking: false,
+            netbanking: true,
             wallet: false,
             paylater: false,
             emi: false
