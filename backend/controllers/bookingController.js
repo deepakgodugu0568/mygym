@@ -4,6 +4,7 @@ const Membership = require('../models/Membership');
 const Trainer = require('../models/Trainer');
 const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/appError');
+const { getClassStartDate } = require('../utils/classSchedule');
 
 exports.create = asyncHandler(async (req, res) => {
   const memberId = req.user._id;
@@ -18,10 +19,8 @@ exports.create = asyncHandler(async (req, res) => {
 
   const scheduledClass = await GymClass.findById(req.body.gymClass);
   if (!scheduledClass) throw new AppError('Class not found', 404);
-  const [year, month, day] = scheduledClass.date.toISOString().slice(0, 10).split('-').map(Number);
-  const [hours, minutes] = scheduledClass.startTime.split(':').map(Number);
-  const startsAt = new Date(year, month - 1, day, hours, minutes);
-  if (startsAt <= now) throw new AppError('Class has already started', 409);
+  const startsAt = getClassStartDate(scheduledClass);
+  if (!startsAt || startsAt <= now) throw new AppError('Class has already started', 409);
 
   const gymClass = await GymClass.findOneAndUpdate(
     {

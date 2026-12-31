@@ -4,6 +4,7 @@ const Booking = require('../models/Booking');
 const Attendance = require('../models/Attendance');
 const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/appError');
+const { isClassUpcoming } = require('../utils/classSchedule');
 
 exports.create = asyncHandler(async (req, res) => {
   if (!await Trainer.exists({ _id: req.body.trainer })) throw new AppError('Trainer not found', 404);
@@ -30,7 +31,8 @@ exports.list = asyncHandler(async (req, res) => {
   let sort = { date: 1 };
   if (req.query.sort === 'date-desc') sort = { date: -1 };
   if (req.query.sort === 'capacity' || req.query.sort === 'available') sort = { date: 1 };
-  const classes = await GymClass.find(filter).populate({ path: 'trainer', populate: { path: 'user', select: 'name' } }).sort(sort);
+  let classes = await GymClass.find(filter).populate({ path: 'trainer', populate: { path: 'user', select: 'name' } }).sort(sort);
+  classes = classes.filter((gymClass) => isClassUpcoming(gymClass));
   if (req.query.sort === 'capacity' || req.query.sort === 'available') {
     classes.sort((a, b) =>
       (b.capacity - b.bookedCount) - (a.capacity - a.bookedCount) || a.date - b.date
@@ -38,7 +40,8 @@ exports.list = asyncHandler(async (req, res) => {
   }
   const data = classes.map((gymClass) => ({
     ...gymClass.toJSON(),
-    availableCapacity: Math.max(0, gymClass.capacity - gymClass.bookedCount)
+    availableCapacity: Math.max(0, gymClass.capacity - gymClass.bookedCount),
+    isUpcoming: true
   }));
   res.json({ success: true, count: data.length, data: { classes: data } });
 });

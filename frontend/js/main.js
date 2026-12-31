@@ -297,8 +297,9 @@
     const intensity = String(gymClass.intensity || "medium").toLowerCase();
     const user = getUser();
     const memberOnly = options.book && user && user.role !== "member";
+    const upcoming = isClassUpcoming(gymClass);
     const action = options.book
-      ? `<button class="button button-primary" type="button" data-book-class="${escapeHTML(gymClass._id)}" ${available < 1 || memberOnly ? "disabled" : ""}>${available < 1 ? "Class full" : memberOnly ? "Members only" : "Book this class"} ${available > 0 && !memberOnly ? "<span>→</span>" : ""}</button>`
+      ? `<button class="button button-primary" type="button" data-book-class="${escapeHTML(gymClass._id)}" ${available < 1 || memberOnly || !upcoming ? "disabled" : ""}>${!upcoming ? "Class ended" : available < 1 ? "Class full" : memberOnly ? "Members only" : "Book this class"} ${upcoming && available > 0 && !memberOnly ? "<span>→</span>" : ""}</button>`
       : `<a class="text-link" href="classes.html">View schedule <span>↗</span></a>`;
     return `<article class="class-card">
       <div class="class-card-top"><span class="pill pill-${escapeHTML(intensity)}">${escapeHTML(intensity)} intensity</span><span class="pill">${available} spot${available === 1 ? "" : "s"}</span></div>
