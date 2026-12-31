@@ -30,3 +30,28 @@ exports.login = asyncHandler(async (req, res) => {
 exports.profile = asyncHandler(async (req, res) => {
   res.json({ success: true, data: { user: req.user } });
 });
+
+exports.updateProfile = asyncHandler(async (req, res) => {
+  const changes = {};
+  if (req.body.name !== undefined) changes.name = String(req.body.name).trim();
+  if (req.body.phone !== undefined) changes.phone = String(req.body.phone).trim();
+
+  if (req.body.profilePictureData !== undefined) {
+    const data = String(req.body.profilePictureData).trim();
+    if (data) {
+      if (!/^data:image\/(jpeg|png|webp);base64,/i.test(data)) {
+        throw new AppError('Profile picture must be a JPEG, PNG, or WebP image', 400);
+      }
+    }
+    changes.profilePictureData = data;
+  }
+  if (req.body.profilePictureType !== undefined) {
+    changes.profilePictureType = String(req.body.profilePictureType).trim();
+  }
+
+  const user = await User.findByIdAndUpdate(req.user._id, changes, {
+    new: true,
+    runValidators: true
+  });
+  res.json({ success: true, message: 'Profile updated', data: { user } });
+});

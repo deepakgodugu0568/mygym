@@ -6,11 +6,14 @@
     target.innerHTML = `<div class="empty-state"><strong>${app.escapeHTML(heading)}</strong>${app.escapeHTML(detail)}</div>`;
   }
 
+  let pendingProfilePicture = null;
+
   async function loadMemberDashboard() {
     const user = await app.guard(["member"]);
     if (!user) return;
     document.getElementById("member-name").textContent = user.name || "member";
     app.setMessage("dashboard-message", "");
+    populateAccount(user);
 
     const responses = await Promise.allSettled([
       app.api("/memberships/my-membership"),
@@ -65,6 +68,119 @@
     classTarget.innerHTML = availableClasses.length
       ? availableClasses.map((gymClass) => app.classCardMarkup(gymClass)).join("")
       : '<div class="empty-state"><strong>No upcoming classes to show.</strong>Check the schedule again soon.</div>';
+  }
+
+  function populateAccount(user) {
+    const nameInput = document.getElementById("account-name");
+    const emailInput = document.getElementById("account-email");
+    const phoneInput = document.getElementById("account-phone");
+    const preview = document.getElementById("profile-picture-preview");
+    if (!nameInput || !emailInput || !phoneInput || !preview) return;
+
+    nameInput.value = user.name || "";
+    emailInput.value = user.email || "";
+    phoneInput.value = user.phone || "";
+    if (user.profilePictureData) {
+      preview.style.backgroundImage = `url("${user.profilePictureData}")`;
+      preview.style.backgroundSize = "cover";
+      preview.style.backgroundPosition = "center";
+      preview.textContent = "";
+    } else {
+      preview.style.backgroundImage = "";
+      preview.textContent = (user.name || "M").trim().charAt(0).toUpperCase();
+    }
+    setupAccountForm(user);
+  }
+
+  function setupAccountForm(user) {
+    const form = document.getElementById("account-form");
+    const pictureInput = document.getElementById("profile-picture-input");
+    const preview = document.getElementById("profile-picture-preview");
+    if (!form || !pictureInput || !preview) return;
+    if (form.dataset.bound === "true") return;
+    form.dataset.bound = "true";
+
+    pictureInput.addEventListener("change", async () => {
+      const file = pictureInput.files?.[0];
+      if (!file) return;
+      try {
+        pendingProfilePicture = await resizeProfilePicture(file);
+        preview.style.backgroundImage = `url("${pendingProfilePicture.data}")`;
+        preview.style.backgroundSize = "cover";
+        preview.style.backgroundPosition = "center";
+        preview.textContent = "";
+        app.showToast("Profile picture ready. Save changes to apply it.", "success");
+      } catch (error) {
+        pendingProfilePicture = null;
+        pictureInput.value = "";
+        app.showToast(error.message, "error");
+      }
+    });
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const submit = form.querySelector('button[type="submit"]');
+      app.setButtonLoading(submit, true, "Saving…");
+      try {
+        const body = {
+          name: document.getElementById("account-name").value,
+          phone: document.getElementById("account-phone").value
+        };
+        if (pendingProfilePicture) {
+          body.profilePictureData = pendingProfilePicture.data;
+          body.profilePictureType = pendingProfilePicture.type;
+        }
+        const result = await app.api("/auth/profile", { method: "PUT", body });
+        const updatedUser = result.data.user;
+        app.saveSession(app.getToken(), updatedUser);
+        pendingProfilePicture = null;
+        populateAccount(updatedUser);
+        document.getElementById("member-name").textContent = updatedUser.name || "member";
+        app.setMessage("dashboard-message", "Profile updated successfully.", "success");
+        app.showToast("Profile updated.", "success");
+      } catch (error) {
+        app.setMessage("dashboard-message", error.message, "error");
+        app.showToast(error.message, "error");
+      } finally {
+        app.setButtonLoading(submit, false);
+      }
+    });
+  }
+
+  function resizeProfilePicture(file) {
+    return new Promise((resolve, reject) => {
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        reject(new Error("Choose a JPEG, PNG, or WebP image."));
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        reject(new Error("Choose an image smaller than 8 MB."));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const image = new Image();
+        image.onload = () => {
+          const size = 320;
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const context = canvas.getContext("2d");
+          const scale = Math.max(size / image.width, size / image.height);
+          const width = image.width * scale;
+          const height = image.height * scale;
+          context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+          resolve({
+            data: canvas.toDataURL("image/jpeg", 0.82),
+            type: "image/jpeg"
+          });
+        };
+        image.onerror = () => reject(new Error("This image could not be read."));
+        image.src = reader.result;
+      };
+      reader.onerror = () => reject(new Error("This image could not be read."));
+      reader.readAsDataURL(file);
+    });
   }
 
   const adminState = {

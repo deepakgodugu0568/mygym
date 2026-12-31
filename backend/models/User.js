@@ -6,6 +6,8 @@ const userSchema = new mongoose.Schema({
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   password: { type: String, required: true, minlength: 8, select: false },
   phone: { type: String, trim: true, maxlength: 30 },
+  profilePictureData: { type: String, default: '' },
+  profilePictureType: { type: String, trim: true, maxlength: 50, default: '' },
   role: { type: String, enum: ['admin', 'trainer', 'member'], default: 'member', required: true }
 }, { timestamps: { createdAt: true, updatedAt: false } });
 

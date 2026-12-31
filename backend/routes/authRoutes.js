@@ -31,5 +31,14 @@ router.post('/login',
   authController.login
 );
 router.get('/profile', protect, authController.profile);
+router.put('/profile',
+  protect,
+  body('name').optional().trim().notEmpty().isLength({ max: 100 }),
+  body('phone').optional({ values: 'falsy' }).isString().isLength({ max: 30 }),
+  body('profilePictureData').optional({ values: 'falsy' }).isString().isLength({ max: 700000 }),
+  body('profilePictureType').optional({ values: 'falsy' }).isString().isLength({ max: 50 }),
+  validateRequest,
+  authController.updateProfile
+);
 
 module.exports = router;

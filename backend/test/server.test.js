@@ -94,6 +94,16 @@ test('protected profile rejects an invalid token with a JSON error', async () =>
   assert.deepEqual(await response.json(), { success: false, message: 'Invalid authentication token' });
 });
 
+test('profile updates require authentication', async () => {
+  const response = await fetch(`${baseUrl}/api/auth/profile`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'Updated Name', phone: '1234567890' })
+  });
+  assert.equal(response.status, 401);
+  assert.deepEqual(await response.json(), { success: false, message: 'Authentication required' });
+});
+
 test('Razorpay order creation rejects requests without member authentication', async () => {
   const response = await fetch(`${baseUrl}/api/payments/orders`, {
     method: 'POST',
