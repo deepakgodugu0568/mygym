@@ -171,6 +171,7 @@
       const user = app.getUser();
       let membershipActivated = false;
       let verifyingPayment = false;
+      const isTestKey = /^rzp_test_/i.test(order.keyId);
       const checkout = new window.Razorpay({
         key: order.keyId,
         amount: order.amount,
@@ -178,6 +179,16 @@
         name: "Northstar Fitness",
         description: `${order.planName} membership`,
         order_id: order.orderId,
+        ...(isTestKey ? {
+          method: {
+            card: true,
+            upi: true,
+            netbanking: false,
+            wallet: false,
+            paylater: false,
+            emi: false
+          }
+        } : {}),
         prefill: {
           name: user?.name || "",
           email: user?.email || "",
