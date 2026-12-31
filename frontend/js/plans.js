@@ -1,6 +1,12 @@
 (() => {
   const app = window.GymApp;
   const page = document.body.dataset.page;
+  if (page === "plans") {
+    const user = app.getUser();
+    if (user?.role === "trainer") {
+      location.replace("trainer.html");
+    }
+  }
 
   function planCard(plan, index, user, membershipState) {
     const features = Array.isArray(plan.features) && plan.features.length
@@ -213,8 +219,21 @@
 
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
-    if (page === "plans") loadPlans();
+  document.addEventListener("DOMContentLoaded", async () => {
+    if (page === "plans") {
+      if (app.getToken()) {
+        try {
+          const profile = await app.api("/auth/profile");
+          if (profile.data.user.role === "trainer") {
+            location.replace("trainer.html");
+            return;
+          }
+        } catch (_error) {
+          app.clearSession();
+        }
+      }
+      loadPlans();
+    }
     if (page === "trainers") loadTrainers();
   });
 

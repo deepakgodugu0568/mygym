@@ -190,7 +190,7 @@
     const requested = new URLSearchParams(location.search).get("next");
     const allowed = {
       admin: ["admin.html", "classes.html", "trainers.html", "plans.html"],
-      trainer: ["trainer.html", "classes.html", "trainers.html", "plans.html"],
+      trainer: ["trainer.html", "classes.html", "trainers.html"],
       member: ["dashboard.html", "classes.html", "trainers.html", "plans.html", "bookings.html", "attendance.html"]
     };
     return allowed[user?.role]?.includes(requested) ? requested : roleHome(user?.role);
@@ -199,16 +199,18 @@
   function navLinks(page, role) {
     const links = [
       ...(page === "home" ? [] : [{ href: "classes.html", text: "Classes", pages: ["classes"] }]),
-      { href: "trainers.html", text: "Trainers", pages: ["trainers"] },
-      { href: "plans.html", text: "Memberships", pages: ["plans"] }
+      { href: "trainers.html", text: "Trainers", pages: ["trainers"] }
     ];
     if (role === "admin") links.splice(0, 0, { href: "admin.html", text: "Admin dashboard", pages: ["admin"] });
     if (role === "trainer") links.splice(0, 0, { href: "trainer.html", text: "Trainer dashboard", pages: ["trainer"] });
     if (role === "member") {
       links.splice(0, 0, { href: "dashboard.html", text: "Member dashboard", pages: ["dashboard"] });
+      links.push({ href: "plans.html", text: "Memberships", pages: ["plans"] });
       links.push({ href: "bookings.html", text: "Bookings", pages: ["bookings"] });
       links.push({ href: "attendance.html", text: "Attendance", pages: ["attendance"] });
     }
+    if (role === "admin") links.push({ href: "plans.html", text: "Memberships", pages: ["plans"] });
+    if (!role) links.push({ href: "plans.html", text: "Memberships", pages: ["plans"] });
     return links.map((link) => {
       const active = link.pages.includes(page) ? ' aria-current="page"' : "";
       return `<a href="${link.href}"${active}>${link.text}</a>`;
