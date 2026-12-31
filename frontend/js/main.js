@@ -412,22 +412,24 @@
     dialog.innerHTML = `
       <form id="member-account-form" class="account-dialog-card">
         <button class="account-dialog-close" type="button" aria-label="Close my account">×</button>
-        <p class="eyebrow">MY ACCOUNT</p>
+        <div class="account-dialog-heading">
+          <p class="eyebrow">MY ACCOUNT</p>
+          <p>Manage your personal details and profile picture.</p>
+        </div>
         <div class="account-dialog-profile">
-          <div id="member-account-avatar" class="member-account-avatar">${user?.profilePictureData
-            ? `<img class="member-account-avatar-image" src="${escapeHTML(user.profilePictureData)}" alt="">`
-            : escapeHTML((user?.name || "M").trim().charAt(0).toUpperCase())}</div>
-          <div>
+          <div class="account-profile-main">
+            <div id="member-account-avatar" class="member-account-avatar">${user?.profilePictureData
+              ? `<img class="member-account-avatar-image" src="${escapeHTML(user.profilePictureData)}" alt="">`
+              : escapeHTML((user?.name || "M").trim().charAt(0).toUpperCase())}</div>
+            <label class="button button-outline profile-picture-button" for="member-profile-picture">Change photo</label>
+            <input id="member-profile-picture" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+          </div>
+          <div class="account-profile-details">
             <h2>${escapeHTML(user?.name || "Member")}</h2>
             <p>${escapeHTML(user?.email || "")}</p>
           </div>
         </div>
         <div class="account-dialog-grid">
-          <div class="account-picture-column">
-            <label class="button button-outline profile-picture-button" for="member-profile-picture">Add profile picture</label>
-            <input id="member-profile-picture" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-            <p class="fine-print">JPEG, PNG or WebP. Maximum original size: 8 MB.</p>
-          </div>
           <div class="account-fields">
             <label>Full name<input id="member-account-name" name="name" type="text" maxlength="100" value="${escapeHTML(user?.name || "")}" required></label>
             <label>Phone number<input id="member-account-phone" name="phone" type="tel" maxlength="30" value="${escapeHTML(user?.phone || "")}"></label>

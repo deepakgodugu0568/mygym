@@ -719,8 +719,8 @@ td .table-secondary { display: block; margin-top: 3px; color: #8993a1; font-size
   .account-dialog-card {
     position: relative;
     display: grid;
-    gap: 20px;
-    padding: 28px;
+    gap: 18px;
+    padding: 26px;
     border: 1px solid var(--line);
     border-radius: 18px;
     background: var(--paper);
@@ -739,10 +739,48 @@ td .table-secondary { display: block; margin-top: 3px; color: #8993a1; font-size
     line-height: 1;
   }
   .account-dialog-profile {
-    display: flex;
+    display: grid;
+    grid-template-columns: 116px 1fr;
     align-items: center;
-    gap: 16px;
-    padding-right: 40px;
+    gap: 18px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--canvas);
+  }
+  .account-profile-main {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+  }
+  .account-profile-main .profile-picture-button {
+    width: 116px;
+    min-height: 36px;
+    padding: 8px 10px;
+    font-size: .72rem;
+  }
+  .account-profile-details {
+    min-width: 0;
+  }
+  .account-profile-details h2 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .account-profile-details p {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .account-dialog-heading {
+    padding-right: 42px;
+  }
+  .account-dialog-heading .eyebrow {
+    margin-bottom: 5px;
+  }
+  .account-dialog-heading > p:last-child {
+    margin: 0;
+    font-size: .78rem;
   }
   .account-dialog-profile h2 {
     margin: 0 0 4px;
@@ -754,11 +792,12 @@ td .table-secondary { display: block; margin-top: 3px; color: #8993a1; font-size
   }
   .member-account-avatar {
     display: grid;
-    width: 72px;
-    height: 72px;
-    flex: 0 0 72px;
+    width: 96px;
+    height: 96px;
+    flex: 0 0 96px;
     place-items: center;
-    border: 1px solid #cfc5b5;
+    border: 4px solid #fffdf8;
+    outline: 1px solid #d7cebf;
     border-radius: 50%;
     background: var(--navy);
     background-repeat: no-repeat;
@@ -777,8 +816,8 @@ td .table-secondary { display: block; margin-top: 3px; color: #8993a1; font-size
   }
   .account-dialog-grid {
     display: grid;
-    grid-template-columns: 180px 1fr;
-    gap: 18px;
+    grid-template-columns: 1fr;
+    gap: 0;
     align-items: start;
   }
   .member-account-avatar-image {
@@ -799,7 +838,7 @@ td .table-secondary { display: block; margin-top: 3px; color: #8993a1; font-size
   .account-fields {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 12px;
+    gap: 14px;
   }
   .account-fields label {
     display: grid;
@@ -813,8 +852,11 @@ td .table-secondary { display: block; margin-top: 3px; color: #8993a1; font-size
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding-top: 4px;
+    margin: 2px -26px -26px;
+    padding: 14px 26px;
     border-top: 1px solid var(--line);
+    background: #f8f4ec;
+    border-radius: 0 0 18px 18px;
   }
   .account-dialog-actions .button {
     min-width: 140px;
@@ -827,10 +869,19 @@ td .table-secondary { display: block; margin-top: 3px; color: #8993a1; font-size
     .account-form { grid-template-columns: 1fr; }
     .account-form label:last-of-type,
     .account-form .form-actions { grid-column: auto; }
+    .account-dialog { width: min(520px, calc(100vw - 20px)); }
+    .account-dialog-card { padding: 20px; }
+    .account-dialog-profile { grid-template-columns: 96px 1fr; padding: 14px; }
+    .account-profile-main .profile-picture-button { width: 96px; }
     .account-dialog-grid { grid-template-columns: 1fr; }
     .account-fields { grid-template-columns: 1fr; }
-    .account-dialog-actions { align-items: stretch; flex-direction: column-reverse; }
-    .account-dialog-actions .button { width: 100%; }
+    .account-dialog-actions {
+      align-items: stretch;
+      flex-direction: row;
+      margin: 2px -20px -20px;
+      padding: 12px 20px;
+    }
+    .account-dialog-actions .button { width: auto; min-width: 0; flex: 1; }
   }
   .brand-copy small { font-size: .51rem; }
   .nav-actions { gap: 4px; }
