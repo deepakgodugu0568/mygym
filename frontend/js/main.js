@@ -235,7 +235,7 @@
       ? `<img class="header-profile-image" src="${escapeHTML(user.profilePictureData)}" alt="" style="width:28px;height:28px;min-width:28px;min-height:28px;border-radius:50%;object-fit:cover;display:block;">`
       : escapeHTML((user?.name || "M").trim().charAt(0).toUpperCase());
     const memberAccountAction = role === "member"
-      ? `<button class="header-profile-button" id="my-account-button" type="button" aria-label="Open my account"><span class="header-profile-avatar" id="header-profile-avatar">${headerAvatarContent}</span></button>`
+      ? `<button class="header-profile-button" id="my-account-button" type="button" aria-label="Open my account" style="width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;"><span class="header-profile-avatar" id="header-profile-avatar" style="width:28px;height:28px;min-width:28px;min-height:28px;border:0;border-radius:50%;overflow:hidden;background:transparent;box-shadow:none;">${headerAvatarContent}</span></button>`
       : "";
     const actions = isAuthenticated
       ? `${memberAccountAction}${role === "member" ? "" : `<span class="nav-user">${escapeHTML(user?.name || "Member")}</span><button class="button button-outline" id="logout-button" type="button">Log out</button>`}`
