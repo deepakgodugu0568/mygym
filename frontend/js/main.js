@@ -409,6 +409,8 @@
     const dialog = document.createElement("dialog");
     dialog.id = "member-account-dialog";
     dialog.className = "account-dialog";
+    dialog.style.width = "min(680px, calc(100vw - 32px))";
+    dialog.style.maxHeight = "calc(100vh - 32px)";
     dialog.innerHTML = `
       <form id="member-account-form" class="account-dialog-card">
         <button class="account-dialog-close" type="button" aria-label="Close my account">×</button>
@@ -416,10 +418,10 @@
           <p class="eyebrow">MY ACCOUNT</p>
           <p>Manage your personal details and profile picture.</p>
         </div>
-        <div class="account-dialog-profile">
-          <div class="account-profile-main">
-            <div id="member-account-avatar" class="member-account-avatar">${user?.profilePictureData
-              ? `<img class="member-account-avatar-image" src="${escapeHTML(user.profilePictureData)}" alt="">`
+        <div class="account-dialog-profile" style="display:grid;grid-template-columns:128px minmax(0,1fr);align-items:center;min-height:150px;padding:14px 18px;border:1px solid #ded5c7;border-radius:14px;background:#f2ede3;">
+          <div class="account-profile-main" style="display:grid;justify-items:center;gap:8px;">
+            <div id="member-account-avatar" class="member-account-avatar" style="display:grid;width:112px;height:112px;min-width:112px;min-height:112px;place-items:center;border:4px solid #fffdf8;border-radius:50%;overflow:hidden;outline:1px solid #d7cebf;">${user?.profilePictureData
+              ? `<img class="member-account-avatar-image" src="${escapeHTML(user.profilePictureData)}" alt="" style="display:block;width:112px;height:112px;border-radius:50%;object-fit:cover;">`
               : escapeHTML((user?.name || "M").trim().charAt(0).toUpperCase())}</div>
             <label class="button button-outline profile-picture-button" for="member-profile-picture">Change photo</label>
             <input id="member-profile-picture" type="file" accept="image/jpeg,image/png,image/webp" hidden>
