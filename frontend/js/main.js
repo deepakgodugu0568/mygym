@@ -232,10 +232,10 @@
     const logoHref = isAuthenticated && dashboardLabels[role] ? roleHome(role) : "index.html";
     const logoLabel = isAuthenticated && dashboardLabels[role] ? dashboardLabels[role] : "Northstar Fitness home";
     const memberAccountAction = role === "member"
-      ? `<button class="header-profile-button" id="my-account-button" type="button" aria-label="Open my account"><span class="header-profile-avatar" id="header-profile-avatar">${escapeHTML((user?.name || "M").trim().charAt(0).toUpperCase())}</span><span>My account</span></button>`
+      ? `<button class="header-profile-button" id="my-account-button" type="button" aria-label="Open my account"><span class="header-profile-avatar" id="header-profile-avatar">${escapeHTML((user?.name || "M").trim().charAt(0).toUpperCase())}</span></button>`
       : "";
     const actions = isAuthenticated
-      ? `${memberAccountAction}<span class="nav-user">${escapeHTML(user?.name || "Member")}</span><button class="button button-outline" id="logout-button" type="button">Log out</button>`
+      ? `${memberAccountAction}${role === "member" ? "" : `<span class="nav-user">${escapeHTML(user?.name || "Member")}</span>`}<button class="button button-outline" id="logout-button" type="button">Log out</button>`
       : `<a class="button button-quiet" href="login.html">Sign in</a><a class="button button-primary" href="register.html">Join us <span>↗</span></a>`;
     host.innerHTML = `
       <header class="site-header">

@@ -664,11 +664,15 @@ td .table-secondary { display: block; margin-top: 3px; color: #8993a1; font-size
 
   .header-profile-button {
     display: inline-flex;
+    width: 42px;
+    height: 42px;
     min-height: 42px;
+    min-width: 42px;
     align-items: center;
-    gap: 8px;
-    padding: 4px 9px 4px 4px;
-    border: 1px solid var(--line);
+    justify-content: center;
+    gap: 0;
+    padding: 3px;
+    border: 1px solid #cfc5b5;
     border-radius: 999px;
     background: rgba(253, 251, 247, .96);
     color: var(--ink);
@@ -683,11 +687,16 @@ td .table-secondary { display: block; margin-top: 3px; color: #8993a1; font-size
     display: grid;
     width: 34px;
     height: 34px;
+    min-width: 34px;
+    min-height: 34px;
     flex: 0 0 34px;
     place-items: center;
-    border: 1px solid #d2c7b5;
+    border: 2px solid #d2c7b5;
     border-radius: 50%;
     background: var(--navy);
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
     color: #d6c09f;
     font-family: "Manrope", "Segoe UI", sans-serif;
     font-size: .82rem;
@@ -808,7 +817,6 @@ td .table-secondary { display: block; margin-top: 3px; color: #8993a1; font-size
     .account-fields { grid-template-columns: 1fr; }
     .account-dialog-actions { align-items: stretch; flex-direction: column-reverse; }
     .account-dialog-actions .button { width: 100%; }
-    .header-profile-button > span:last-child { display: none; }
   }
   .brand-copy small { font-size: .51rem; }
   .nav-actions { gap: 4px; }
