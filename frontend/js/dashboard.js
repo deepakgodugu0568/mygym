@@ -13,7 +13,6 @@
     if (!user) return;
     document.getElementById("member-name").textContent = user.name || "member";
     app.setMessage("dashboard-message", "");
-    populateAccount(user);
 
     const responses = await Promise.allSettled([
       app.api("/memberships/my-membership"),

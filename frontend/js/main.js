@@ -231,8 +231,11 @@
     };
     const logoHref = isAuthenticated && dashboardLabels[role] ? roleHome(role) : "index.html";
     const logoLabel = isAuthenticated && dashboardLabels[role] ? dashboardLabels[role] : "Northstar Fitness home";
+    const memberAccountAction = role === "member"
+      ? `<button class="header-profile-button" id="my-account-button" type="button" aria-label="Open my account"><span class="header-profile-avatar" id="header-profile-avatar">${escapeHTML((user?.name || "M").trim().charAt(0).toUpperCase())}</span><span>My account</span></button>`
+      : "";
     const actions = isAuthenticated
-      ? `<span class="nav-user">${escapeHTML(user?.name || "Member")}</span><button class="button button-outline" id="logout-button" type="button">Log out</button>`
+      ? `${memberAccountAction}<span class="nav-user">${escapeHTML(user?.name || "Member")}</span><button class="button button-outline" id="logout-button" type="button">Log out</button>`
       : `<a class="button button-quiet" href="login.html">Sign in</a><a class="button button-primary" href="register.html">Join us <span>↗</span></a>`;
     host.innerHTML = `
       <header class="site-header">
@@ -245,7 +248,15 @@
         </div>
       </header>`;
 
+    const headerAvatar = host.querySelector("#header-profile-avatar");
+    if (headerAvatar && user?.profilePictureData) {
+      headerAvatar.style.backgroundImage = `url("${user.profilePictureData}")`;
+      headerAvatar.style.backgroundSize = "cover";
+      headerAvatar.style.backgroundPosition = "center";
+      headerAvatar.textContent = "";
+    }
     host.querySelector("#logout-button")?.addEventListener("click", logout);
+    host.querySelector("#my-account-button")?.addEventListener("click", openAccountDialog);
     const toggle = host.querySelector(".nav-toggle");
     const navigation = host.querySelector("#primary-navigation");
     toggle?.addEventListener("click", () => {
@@ -353,6 +364,140 @@
   function logout() {
     clearSession();
     location.href = "index.html";
+  }
+
+  function resizeProfileImage(file) {
+    return new Promise((resolve, reject) => {
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        reject(new Error("Choose a JPEG, PNG, or WebP image."));
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        reject(new Error("Choose an image smaller than 8 MB."));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const image = new Image();
+        image.onload = () => {
+          const size = 320;
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const context = canvas.getContext("2d");
+          const scale = Math.max(size / image.width, size / image.height);
+          const width = image.width * scale;
+          const height = image.height * scale;
+          context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
+          resolve({ data: canvas.toDataURL("image/jpeg", 0.82), type: "image/jpeg" });
+        };
+        image.onerror = () => reject(new Error("This image could not be read."));
+        image.src = reader.result;
+      };
+      reader.onerror = () => reject(new Error("This image could not be read."));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function openAccountDialog() {
+    let user = getUser();
+    try {
+      const profile = await api("/auth/profile");
+      user = profile.data.user;
+      saveSession(getToken(), user);
+    } catch (error) {
+      showToast(error.message, "error");
+    }
+
+    document.getElementById("member-account-dialog")?.remove();
+    const dialog = document.createElement("dialog");
+    dialog.id = "member-account-dialog";
+    dialog.className = "account-dialog";
+    dialog.innerHTML = `
+      <form id="member-account-form" class="account-dialog-card">
+        <button class="account-dialog-close" type="button" aria-label="Close my account">×</button>
+        <p class="eyebrow">MY ACCOUNT</p>
+        <div class="account-dialog-profile">
+          <div id="member-account-avatar" class="member-account-avatar">${escapeHTML((user?.name || "M").trim().charAt(0).toUpperCase())}</div>
+          <div>
+            <h2>${escapeHTML(user?.name || "Member")}</h2>
+            <p>${escapeHTML(user?.email || "")}</p>
+          </div>
+        </div>
+        <div class="account-dialog-grid">
+          <div class="account-picture-column">
+            <label class="button button-outline profile-picture-button" for="member-profile-picture">Add profile picture</label>
+            <input id="member-profile-picture" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <p class="fine-print">JPEG, PNG or WebP. Maximum original size: 8 MB.</p>
+          </div>
+          <div class="account-fields">
+            <label>Full name<input id="member-account-name" name="name" type="text" maxlength="100" value="${escapeHTML(user?.name || "")}" required></label>
+            <label>Phone number<input id="member-account-phone" name="phone" type="tel" maxlength="30" value="${escapeHTML(user?.phone || "")}"></label>
+          </div>
+        </div>
+        <div class="account-dialog-actions">
+          <button id="member-account-logout" class="button button-outline" type="button">Log out</button>
+          <button id="member-account-save" class="button button-primary" type="submit">Save changes</button>
+        </div>
+      </form>
+    `;
+    document.body.appendChild(dialog);
+
+    const avatar = dialog.querySelector("#member-account-avatar");
+    if (user?.profilePictureData) {
+      avatar.style.backgroundImage = `url("${user.profilePictureData}")`;
+      avatar.style.backgroundSize = "cover";
+      avatar.style.backgroundPosition = "center";
+      avatar.textContent = "";
+    }
+
+    let pendingPicture = null;
+    dialog.querySelector(".account-dialog-close").addEventListener("click", () => dialog.close());
+    dialog.querySelector("#member-account-logout").addEventListener("click", logout);
+    dialog.querySelector("#member-profile-picture").addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        pendingPicture = await resizeProfileImage(file);
+        avatar.style.backgroundImage = `url("${pendingPicture.data}")`;
+        avatar.style.backgroundSize = "cover";
+        avatar.style.backgroundPosition = "center";
+        avatar.textContent = "";
+        showToast("Profile picture ready. Save changes to apply it.", "success");
+      } catch (error) {
+        pendingPicture = null;
+        event.target.value = "";
+        showToast(error.message, "error");
+      }
+    });
+
+    dialog.querySelector("#member-account-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const saveButton = dialog.querySelector("#member-account-save");
+      setButtonLoading(saveButton, true, "Saving…");
+      try {
+        const body = {
+          name: dialog.querySelector("#member-account-name").value,
+          phone: dialog.querySelector("#member-account-phone").value
+        };
+        if (pendingPicture) {
+          body.profilePictureData = pendingPicture.data;
+          body.profilePictureType = pendingPicture.type;
+        }
+        const result = await api("/auth/profile", { method: "PUT", body });
+        user = result.data.user;
+        saveSession(getToken(), user);
+        renderHeader();
+        dialog.close();
+        showToast("Profile updated.", "success");
+      } catch (error) {
+        showToast(error.message, "error");
+      } finally {
+        setButtonLoading(saveButton, false);
+      }
+    });
+
+    dialog.showModal();
   }
 
   document.addEventListener("DOMContentLoaded", () => {
