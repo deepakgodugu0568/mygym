@@ -76,6 +76,16 @@ exports.mine = asyncHandler(async (req, res) => {
 });
 
 exports.cancel = asyncHandler(async (req, res) => {
+  const existing = await Booking.findById(req.params.id).populate('gymClass');
+  if (!existing) throw new AppError('Booking not found', 404);
+  if (existing.status !== 'booked') throw new AppError('Booking has already been cancelled', 409);
+  if (!existing.gymClass) throw new AppError('Class not found', 404);
+  if (req.user.role !== 'admin' && String(existing.member) !== String(req.user._id)) {
+    throw new AppError('Booking not found', 404);
+  }
+  const startsAt = getClassStartDate(existing.gymClass);
+  if (!startsAt || startsAt <= new Date()) throw new AppError('A past class booking cannot be cancelled', 409);
+
   const filter = req.user.role === 'admin'
     ? { _id: req.params.id, status: 'booked' }
     : { _id: req.params.id, member: req.user._id, status: 'booked' };
