@@ -671,17 +671,17 @@ td .table-secondary { display: block; margin-top: 3px; color: #8993a1; font-size
     align-items: center;
     justify-content: center;
     gap: 0;
-    padding: 2px;
-    border: 1px solid #cfc5b5;
+    padding: 0;
+    border: 0;
     border-radius: 999px;
-    background: rgba(253, 251, 247, .96);
+    background: transparent;
     color: var(--ink);
     font-size: .78rem;
     font-weight: 700;
   }
   .header-profile-button:hover {
-    border-color: #b8aa94;
-    background: #f7f2e8;
+    border: 0;
+    background: transparent;
   }
   .header-profile-avatar {
     display: grid;
