@@ -231,8 +231,11 @@
     };
     const logoHref = isAuthenticated && dashboardLabels[role] ? roleHome(role) : "index.html";
     const logoLabel = isAuthenticated && dashboardLabels[role] ? dashboardLabels[role] : "Northstar Fitness home";
+    const headerAvatarContent = user?.profilePictureData
+      ? `<img class="header-profile-image" src="${escapeHTML(user.profilePictureData)}" alt="">`
+      : escapeHTML((user?.name || "M").trim().charAt(0).toUpperCase());
     const memberAccountAction = role === "member"
-      ? `<button class="header-profile-button" id="my-account-button" type="button" aria-label="Open my account"><span class="header-profile-avatar" id="header-profile-avatar">${escapeHTML((user?.name || "M").trim().charAt(0).toUpperCase())}</span></button>`
+      ? `<button class="header-profile-button" id="my-account-button" type="button" aria-label="Open my account"><span class="header-profile-avatar" id="header-profile-avatar">${headerAvatarContent}</span></button>`
       : "";
     const actions = isAuthenticated
       ? `${memberAccountAction}${role === "member" ? "" : `<span class="nav-user">${escapeHTML(user?.name || "Member")}</span>`}<button class="button button-outline" id="logout-button" type="button">Log out</button>`
@@ -248,13 +251,6 @@
         </div>
       </header>`;
 
-    const headerAvatar = host.querySelector("#header-profile-avatar");
-    if (headerAvatar && user?.profilePictureData) {
-      headerAvatar.style.backgroundImage = `url("${user.profilePictureData}")`;
-      headerAvatar.style.backgroundSize = "cover";
-      headerAvatar.style.backgroundPosition = "center";
-      headerAvatar.textContent = "";
-    }
     host.querySelector("#logout-button")?.addEventListener("click", logout);
     host.querySelector("#my-account-button")?.addEventListener("click", openAccountDialog);
     const toggle = host.querySelector(".nav-toggle");
@@ -418,7 +414,9 @@
         <button class="account-dialog-close" type="button" aria-label="Close my account">×</button>
         <p class="eyebrow">MY ACCOUNT</p>
         <div class="account-dialog-profile">
-          <div id="member-account-avatar" class="member-account-avatar">${escapeHTML((user?.name || "M").trim().charAt(0).toUpperCase())}</div>
+          <div id="member-account-avatar" class="member-account-avatar">${user?.profilePictureData
+            ? `<img class="member-account-avatar-image" src="${escapeHTML(user.profilePictureData)}" alt="">`
+            : escapeHTML((user?.name || "M").trim().charAt(0).toUpperCase())}</div>
           <div>
             <h2>${escapeHTML(user?.name || "Member")}</h2>
             <p>${escapeHTML(user?.email || "")}</p>
@@ -444,12 +442,6 @@
     document.body.appendChild(dialog);
 
     const avatar = dialog.querySelector("#member-account-avatar");
-    if (user?.profilePictureData) {
-      avatar.style.backgroundImage = `url("${user.profilePictureData}")`;
-      avatar.style.backgroundSize = "cover";
-      avatar.style.backgroundPosition = "center";
-      avatar.textContent = "";
-    }
 
     let pendingPicture = null;
     dialog.querySelector(".account-dialog-close").addEventListener("click", () => dialog.close());
@@ -459,10 +451,7 @@
       if (!file) return;
       try {
         pendingPicture = await resizeProfileImage(file);
-        avatar.style.backgroundImage = `url("${pendingPicture.data}")`;
-        avatar.style.backgroundSize = "cover";
-        avatar.style.backgroundPosition = "center";
-        avatar.textContent = "";
+        avatar.innerHTML = `<img class="member-account-avatar-image" src="${escapeHTML(pendingPicture.data)}" alt="">`;
         showToast("Profile picture ready. Save changes to apply it.", "success");
       } catch (error) {
         pendingPicture = null;

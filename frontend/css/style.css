@@ -768,11 +768,25 @@ td .table-secondary { display: block; margin-top: 3px; color: #8993a1; font-size
     font-weight: 800;
     box-shadow: 0 10px 28px rgba(61, 52, 39, .12);
   }
+  .header-profile-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
   .account-dialog-grid {
     display: grid;
     grid-template-columns: 180px 1fr;
     gap: 18px;
     align-items: start;
+  }
+  .member-account-avatar-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
   }
   .account-picture-column {
     display: grid;
