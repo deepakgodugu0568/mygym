@@ -34,12 +34,17 @@
     document.getElementById("membership-status").textContent = currentMembership ? "Active" : "No active plan";
     document.getElementById("membership-plan").textContent = currentMembership?.plan?.name || "Choose a membership to get started";
     document.getElementById("membership-expiry").textContent = currentMembership ? app.formatDate(currentMembership.endDate) : "—";
-    document.getElementById("booking-count").textContent = bookings.filter((booking) => booking.status === "booked").length;
     const upcoming = classes.filter(app.isClassUpcoming);
+    const upcomingBookings = bookings.filter((booking) =>
+      booking.status === "booked"
+      && booking.gymClass
+      && app.isClassUpcoming(booking.gymClass)
+    );
+    document.getElementById("booking-count").textContent = upcomingBookings.length;
     document.getElementById("available-count").textContent = upcoming.length;
 
     const bookingTarget = document.getElementById("dashboard-bookings");
-    const activeBookings = bookings.filter((booking) => booking.status === "booked")
+    const activeBookings = upcomingBookings
       .sort((a, b) => new Date(a.gymClass?.date || 0) - new Date(b.gymClass?.date || 0))
       .slice(0, 4);
     bookingTarget.innerHTML = activeBookings.length ? activeBookings.map((booking) => `
