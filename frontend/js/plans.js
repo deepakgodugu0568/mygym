@@ -9,14 +9,15 @@
     let action;
     if (user?.role === "member" && !membershipState.checked) {
       action = '<button class="button button-outline" type="button" disabled>Membership status unavailable</button>';
-    } else if (user?.role === "member" && membershipState.hasActiveMembership) {
-      action = '<button class="button button-outline" type="button" disabled>Membership already active</button>';
+    } else if (user?.role === "member" && membershipState.activeMembership) {
+      const isCurrentPlan = String(membershipState.activeMembership.plan?._id || membershipState.activeMembership.plan) === String(plan._id);
+      action = isCurrentPlan
+        ? '<button class="button button-outline" type="button" disabled>Current membership</button>'
+        : '<button class="button button-outline" type="button" disabled>Available after this plan ends</button>';
     } else if (user?.role === "member") {
       const pendingPayment = membershipState.pendingPayment;
       if (pendingPayment && pendingPayment.planId === plan._id) {
         action = `<button class="button button-primary" type="button" data-activate-plan="${app.escapeHTML(plan._id)}">Resume checkout <span>→</span></button>`;
-      } else if (pendingPayment) {
-        action = `<button class="button button-outline" type="button" disabled>Finish ${app.escapeHTML(pendingPayment.planName)} checkout first</button>`;
       } else {
         action = `<button class="button button-primary" type="button" data-activate-plan="${app.escapeHTML(plan._id)}">Pay and activate <span>→</span></button>`;
       }
@@ -50,7 +51,11 @@
         return;
       }
       const user = app.getUser();
-      const membershipState = { checked: user?.role !== "member" || !app.getToken(), hasActiveMembership: false, pendingPayment: null };
+      const membershipState = {
+        checked: user?.role !== "member" || !app.getToken(),
+        activeMembership: null,
+        pendingPayment: null
+      };
       if (user?.role === "member" && app.getToken()) {
         try {
           const [membershipResult, pendingResult] = await Promise.all([
@@ -58,17 +63,17 @@
             app.api("/payments/pending")
           ]);
           const now = new Date();
-          membershipState.hasActiveMembership = (membershipResult.data.memberships || []).some((membership) =>
+          membershipState.activeMembership = (membershipResult.data.memberships || []).find((membership) =>
             membership.status === "active"
             && new Date(membership.startDate) <= now
             && new Date(membership.endDate) > now
           );
           membershipState.pendingPayment = pendingResult.data.pendingPayment;
           membershipState.checked = true;
-          if (membershipState.pendingPayment && !membershipState.hasActiveMembership) {
+          if (membershipState.pendingPayment && !membershipState.activeMembership) {
             app.setMessage(
               message,
-              `A checkout for ${membershipState.pendingPayment.planName} is pending. Resume it below before starting another checkout.`
+              `You have a pending checkout for ${membershipState.pendingPayment.planName}. You can resume it or choose a different plan.`
             );
           }
         } catch (error) {

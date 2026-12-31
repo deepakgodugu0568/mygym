@@ -35,13 +35,14 @@ exports.createOrder = asyncHandler(async (req, res) => {
   const pendingPayment = await Payment.findOne({ user: req.user._id, status: 'created' });
   if (pendingPayment) {
     if (String(pendingPayment.plan) !== String(plan._id)) {
-      throw new AppError(`Finish the pending checkout for ${pendingPayment.planName} before choosing another plan`, 409);
+      await Payment.deleteOne({ _id: pendingPayment._id, status: 'created' });
+    } else {
+      return res.json({
+        success: true,
+        message: 'Continue your pending checkout',
+        data: { order: orderResponse(pendingPayment, keyId) }
+      });
     }
-    return res.json({
-      success: true,
-      message: 'Continue your pending checkout',
-      data: { order: orderResponse(pendingPayment, keyId) }
-    });
   }
 
   let amountPaise;
@@ -83,7 +84,8 @@ exports.createOrder = asyncHandler(async (req, res) => {
     const pending = await Payment.findOne({ user: req.user._id, status: 'created' });
     if (!pending) throw error;
     if (String(pending.plan) !== String(plan._id)) {
-      throw new AppError(`Finish the pending checkout for ${pending.planName} before choosing another plan`, 409);
+      await Payment.deleteOne({ _id: pending._id, status: 'created' });
+      throw new AppError('The pending checkout changed. Please retry this plan selection.', 409);
     }
     return res.json({
       success: true,
