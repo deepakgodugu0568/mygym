@@ -40,10 +40,27 @@
     target.innerHTML = '<div class="loading-card">Loading the schedule…</div>';
     app.setMessage("classes-message", "");
     try {
-      const result = await app.api(`/classes${getFilters() ? `?${getFilters()}` : ""}`);
+      const [result, bookingResult] = await Promise.all([
+        app.api(`/classes${getFilters() ? `?${getFilters()}` : ""}`),
+        app.getToken() && user?.role === "member"
+          ? app.api("/bookings/my-bookings")
+          : Promise.resolve({ data: { bookings: [] } })
+      ]);
       const classes = result.data.classes || [];
+      const bookedClassIds = new Set(
+        (bookingResult.data.bookings || [])
+          .filter((booking) =>
+            booking.status === "booked"
+            && booking.gymClass
+            && app.isClassUpcoming(booking.gymClass)
+          )
+          .map((booking) => String(booking.gymClass._id || booking.gymClass))
+      );
       target.innerHTML = classes.length
-        ? classes.map((gymClass) => app.classCardMarkup(gymClass, { book: true })).join("")
+        ? classes.map((gymClass) => app.classCardMarkup(gymClass, {
+            book: true,
+            isBooked: bookedClassIds.has(String(gymClass._id))
+          })).join("")
         : '<div class="empty-state"><strong>No classes match those filters.</strong>Try a different day, coach or intensity.</div>';
     } catch (error) {
       target.innerHTML = "";
