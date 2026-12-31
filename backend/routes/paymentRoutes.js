@@ -14,6 +14,13 @@ router.post('/orders',
   validateRequest,
   paymentController.createOrder
 );
+router.post('/test-netbanking',
+  body('razorpay_order_id').isString().trim().notEmpty().isLength({ max: 100 }),
+  body('bank').isString().trim().notEmpty().isLength({ max: 100 }),
+  body('outcome').isIn(['success', 'failed']),
+  validateRequest,
+  paymentController.testNetBanking
+);
 router.post('/verify',
   body('razorpay_order_id').isString().trim().notEmpty().isLength({ max: 100 }),
   body('razorpay_payment_id').isString().trim().notEmpty().isLength({ max: 100 }),

@@ -21,6 +21,7 @@
       } else {
         action = `<button class="button button-primary" type="button" data-activate-plan="${app.escapeHTML(plan._id)}">Pay and activate <span>→</span></button>`;
       }
+      action += `<button class="button button-outline netbanking-button" type="button" data-netbanking="${app.escapeHTML(plan._id)}">Net Banking <span>→</span></button>`;
     } else if (user) {
       action = '<button class="button button-outline" type="button" disabled>Member account required</button>';
     } else {
@@ -60,6 +61,72 @@
         clearTimeout(timeout);
         reject(new Error("Razorpay Checkout could not load. Check your internet connection and try again."));
       }, { once: true });
+    });
+  }
+
+  function openTestNetBanking(order, button) {
+    const existing = document.getElementById("test-netbanking-dialog");
+    if (existing) existing.remove();
+
+    const dialog = document.createElement("dialog");
+    dialog.id = "test-netbanking-dialog";
+    dialog.className = "payment-dialog";
+    dialog.innerHTML = `
+      <form method="dialog" class="payment-dialog-card">
+        <button class="payment-dialog-close" type="submit" aria-label="Close">×</button>
+        <p class="eyebrow">TEST NET BANKING</p>
+        <h3>Choose your bank</h3>
+        <p class="muted">This test simulator lets you choose the payment outcome.</p>
+        <label>Bank
+          <select id="test-bank">
+            <option value="State Bank of India">State Bank of India</option>
+            <option value="HDFC Bank">HDFC Bank</option>
+            <option value="ICICI Bank">ICICI Bank</option>
+            <option value="Axis Bank">Axis Bank</option>
+            <option value="Kotak Mahindra Bank">Kotak Mahindra Bank</option>
+          </select>
+        </label>
+        <div class="payment-dialog-actions">
+          <button class="button button-primary" type="button" data-test-outcome="success">Payment successful</button>
+          <button class="button button-outline" type="button" data-test-outcome="failed">Payment failed</button>
+        </div>
+      </form>
+    `;
+    document.body.appendChild(dialog);
+    dialog.showModal();
+
+    dialog.querySelectorAll("[data-test-outcome]").forEach((outcomeButton) => {
+      outcomeButton.addEventListener("click", async () => {
+        const bank = dialog.querySelector("#test-bank").value;
+        const outcome = outcomeButton.dataset.testOutcome;
+        outcomeButton.disabled = true;
+        app.setButtonLoading(button, true, "Processing test payment…");
+        try {
+          const result = await app.api("/payments/test-netbanking", {
+            method: "POST",
+            body: {
+              razorpay_order_id: order.orderId,
+              bank,
+              outcome
+            }
+          });
+          dialog.close();
+          await loadPlans();
+          app.setButtonLoading(button, false);
+          if (outcome === "success") {
+            app.setMessage("plans-message", result.message || "Test Net Banking payment successful.", "success");
+            app.showToast(result.message || "Membership activated.", "success");
+          } else {
+            app.setMessage("plans-message", result.message || "Test Net Banking payment was not completed.", "error");
+            app.showToast("Payment failed. You can try again.", "error");
+          }
+        } catch (error) {
+          app.setMessage("plans-message", error.message, "error");
+          app.showToast(error.message, "error");
+          app.setButtonLoading(button, false);
+          outcomeButton.disabled = false;
+        }
+      });
     });
   }
 
@@ -149,6 +216,83 @@
   document.addEventListener("DOMContentLoaded", () => {
     if (page === "plans") loadPlans();
     if (page === "trainers") loadTrainers();
+  });
+
+  document.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-netbanking]");
+    if (!button) return;
+    if (!app.getToken()) {
+      location.href = "login.html?next=plans.html";
+      return;
+    }
+    if (app.getUser()?.role !== "member") {
+      app.showToast("Only member accounts can purchase memberships.", "error");
+      return;
+    }
+
+    app.setButtonLoading(button, true, "Starting Net Banking…");
+    try {
+      const result = await app.api("/payments/orders", {
+        method: "POST",
+        body: { plan: button.dataset.netbanking }
+      });
+      const order = result.data.order;
+      if (/^rzp_test_/i.test(order.keyId)) {
+        openTestNetBanking(order, button);
+        app.setButtonLoading(button, false);
+      } else {
+        await ensureRazorpayLoaded();
+        const checkout = new window.Razorpay({
+          key: order.keyId,
+          amount: order.amount,
+          currency: order.currency,
+          name: "Northstar Fitness",
+          description: `${order.planName} membership`,
+          order_id: order.orderId,
+          method: { netbanking: true },
+          prefill: {
+            name: app.getUser()?.name || "",
+            email: app.getUser()?.email || "",
+            contact: app.getUser()?.phone || ""
+          },
+          theme: { color: "#f47b4b" },
+          handler: async (paymentResponse) => {
+            app.setButtonLoading(button, true, "Verifying payment…");
+            try {
+              const verification = await app.api("/payments/verify", {
+                method: "POST",
+                body: {
+                  razorpay_order_id: paymentResponse.razorpay_order_id,
+                  razorpay_payment_id: paymentResponse.razorpay_payment_id,
+                  razorpay_signature: paymentResponse.razorpay_signature
+                }
+              });
+              await loadPlans();
+              app.setButtonLoading(button, false);
+              app.setMessage("plans-message", verification.message || "Membership activated.", "success");
+              app.showToast(verification.message || "Membership activated.", "success");
+            } catch (error) {
+              app.setMessage("plans-message", error.message, "error");
+              app.showToast(error.message, "error");
+              app.setButtonLoading(button, false);
+            }
+          }
+        });
+        checkout.on("payment.failed", (paymentFailure) => {
+          const message = paymentFailure.error?.description || "Payment failed. You can try again.";
+          app.setMessage("plans-message", message, "error");
+          app.showToast(message, "error");
+          app.setButtonLoading(button, false);
+          loadPlans();
+        });
+        checkout.open();
+        app.setButtonLoading(button, false);
+      }
+    } catch (error) {
+      app.showToast(error.message, "error");
+      app.setMessage("plans-message", error.message, "error");
+      app.setButtonLoading(button, false);
+    }
   });
 
   document.addEventListener("click", async (event) => {

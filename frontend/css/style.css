@@ -184,6 +184,14 @@ p { color: var(--muted); }
 .plan-features li { display: flex; gap: 9px; color: #546176; font-size: .82rem; }
 .plan-features li::before { color: var(--orange); font-weight: 800; content: "✓"; }
 .plan-card .button { width: 100%; margin-top: auto; }
+.netbanking-button { margin-top: 8px !important; }
+.payment-dialog { width: min(520px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 14px; background: transparent; box-shadow: 0 24px 70px rgba(17,27,46,.28); }
+.payment-dialog::backdrop { background: rgba(17,27,46,.58); backdrop-filter: blur(4px); }
+.payment-dialog-card { position: relative; display: grid; gap: 14px; padding: 28px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+.payment-dialog-card h3 { margin: 0; }
+.payment-dialog-card .muted { margin: 0; }
+.payment-dialog-close { position: absolute; top: 12px; right: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); font-size: 1.5rem; line-height: 1; }
+.payment-dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px; }
 .trainer-avatar { display: grid; width: 56px; height: 56px; place-items: center; margin-bottom: 17px; border-radius: 17px; background: var(--navy); color: var(--orange-bright); font-family: "Manrope", sans-serif; font-size: 1.3rem; font-weight: 800; }
 .trainer-specialty { margin-bottom: 7px; color: var(--orange); font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .trainer-card .class-meta { margin-top: auto; }

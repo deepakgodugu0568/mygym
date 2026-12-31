@@ -115,6 +115,62 @@ exports.pending = asyncHandler(async (req, res) => {
   res.json({ success: true, data: { pendingPayment } });
 });
 
+exports.testNetBanking = asyncHandler(async (req, res) => {
+  const { keyId } = createRazorpayClient();
+  if (!/^rzp_test_/i.test(keyId)) {
+    throw new AppError('Test Net Banking is only available with Razorpay test keys', 400);
+  }
+
+  const paymentRecord = await Payment.findOne({
+    razorpayOrderId: req.body.razorpay_order_id,
+    user: req.user._id,
+    status: 'created'
+  });
+  if (!paymentRecord) throw new AppError('Payment order not found', 404);
+
+  if (req.body.outcome === 'failed') {
+    await Payment.deleteOne({ _id: paymentRecord._id, status: 'created' });
+    return res.json({
+      success: true,
+      message: 'Test Net Banking payment was not completed',
+      data: { outcome: 'failed' }
+    });
+  }
+
+  if (paymentRecord.status === 'paid') {
+    throw new AppError('This payment has already been processed', 409);
+  }
+
+  const activeMembership = await Membership.exists({
+    user: req.user._id,
+    status: 'active',
+    endDate: { $gt: new Date() }
+  });
+  if (activeMembership) throw new AppError('An active membership already exists', 409);
+
+  const plan = await Plan.findById(paymentRecord.plan);
+  if (!plan) throw new AppError('The purchased plan is no longer available', 409);
+
+  paymentRecord.razorpayPaymentId = `test_netbanking_${randomUUID().replace(/-/g, '')}`;
+  await paymentRecord.save();
+
+  const membership = await activateMembership({
+    user: req.user,
+    plan,
+    durationDays: paymentRecord.durationDays,
+    payment: paymentRecord
+  });
+  paymentRecord.status = 'paid';
+  paymentRecord.membership = membership._id;
+  await paymentRecord.save();
+
+  res.json({
+    success: true,
+    message: 'Test Net Banking payment successful',
+    data: { outcome: 'success', membership }
+  });
+});
+
 exports.verifyPayment = asyncHandler(async (req, res) => {
   const { razorpay_order_id: orderId, razorpay_payment_id: paymentId, razorpay_signature: signature } = req.body;
   const paymentRecord = await Payment.findOne({ razorpayOrderId: orderId, user: req.user._id });
