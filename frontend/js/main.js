@@ -259,12 +259,16 @@
   function renderFooter() {
     const host = document.querySelector("[data-site-footer]");
     if (!host) return;
+    const role = getUser()?.role;
+    const membershipLink = role !== "trainer"
+      ? '<a href="plans.html">Memberships</a>'
+      : "";
     host.innerHTML = `
       <footer class="site-footer">
         <div class="container footer-inner">
           <a class="brand" href="index.html"><span class="brand-mark">N</span><span class="brand-copy"><strong>NORTHSTAR</strong><small>FITNESS CLUB</small></span></a>
           <p>Move with purpose. Every day.</p>
-          <nav class="footer-links" aria-label="Footer navigation"><a href="classes.html">Classes</a><a href="trainers.html">Trainers</a><a href="plans.html">Memberships</a></nav>
+          <nav class="footer-links" aria-label="Footer navigation"><a href="classes.html">Classes</a><a href="trainers.html">Trainers</a>${membershipLink}</nav>
         </div>
       </footer>`;
   }
