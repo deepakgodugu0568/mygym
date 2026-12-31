@@ -7,6 +7,26 @@
   const trainerSelect = document.getElementById("trainer-filter");
   const user = app.getUser();
 
+  if (!app.getToken()) {
+    const pageHeading = form.closest("main").querySelector(".page-heading");
+    form.hidden = true;
+    target.innerHTML = `
+      <div class="signin-required-state">
+        <div class="signin-required-icon" aria-hidden="true">N</div>
+        <p class="eyebrow">MEMBER ACCESS REQUIRED</p>
+        <h2>Sign in to view classes</h2>
+        <p>Create an account or sign in to see the schedule, check availability, and book a class.</p>
+        <div class="signin-required-actions">
+          <a class="button button-primary" href="login.html?next=classes.html">Sign in <span>→</span></a>
+          <a class="button button-outline" href="register.html?next=classes.html">Create account</a>
+        </div>
+      </div>
+    `;
+    if (pageHeading) pageHeading.hidden = true;
+    document.getElementById("classes-message").textContent = "";
+    return;
+  }
+
   async function loadTrainers() {
     try {
       const result = await app.api("/trainers");

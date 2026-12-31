@@ -185,6 +185,47 @@ p { color: var(--muted); }
 .plan-features li::before { color: var(--orange); font-weight: 800; content: "✓"; }
 .plan-card .button { width: 100%; margin-top: auto; }
 .netbanking-button { margin-top: 8px !important; }
+.signin-required-state {
+  grid-column: 1 / -1;
+  max-width: 620px;
+  margin: 35px auto;
+  padding: 48px 34px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--canvas);
+  text-align: center;
+}
+.signin-required-icon {
+  display: grid;
+  width: 62px;
+  height: 62px;
+  place-items: center;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--orange-bright);
+  font-family: "Manrope", sans-serif;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.signin-required-state .eyebrow {
+  justify-content: center;
+  margin-bottom: 10px;
+}
+.signin-required-state h2 {
+  margin-bottom: 12px;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+.signin-required-state > p:not(.eyebrow) {
+  max-width: 480px;
+  margin: 0 auto 22px;
+  line-height: 1.7;
+}
+.signin-required-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
 .payment-dialog { width: min(520px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 14px; background: transparent; box-shadow: 0 24px 70px rgba(17,27,46,.28); }
 .payment-dialog::backdrop { background: rgba(17,27,46,.58); backdrop-filter: blur(4px); }
 .payment-dialog-card { position: relative; display: grid; gap: 14px; padding: 28px; border: 1px solid var(--line); border-radius: 14px; background: white; }
