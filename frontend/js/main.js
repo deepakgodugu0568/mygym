@@ -232,7 +232,7 @@
     const logoHref = isAuthenticated && dashboardLabels[role] ? roleHome(role) : "index.html";
     const logoLabel = isAuthenticated && dashboardLabels[role] ? dashboardLabels[role] : "Northstar Fitness home";
     const headerAvatarContent = user?.profilePictureData
-      ? `<img class="header-profile-image" src="${escapeHTML(user.profilePictureData)}" alt="">`
+      ? `<img class="header-profile-image" src="${escapeHTML(user.profilePictureData)}" alt="" style="width:28px;height:28px;min-width:28px;min-height:28px;border-radius:50%;object-fit:cover;display:block;">`
       : escapeHTML((user?.name || "M").trim().charAt(0).toUpperCase());
     const memberAccountAction = role === "member"
       ? `<button class="header-profile-button" id="my-account-button" type="button" aria-label="Open my account"><span class="header-profile-avatar" id="header-profile-avatar">${headerAvatarContent}</span></button>`
