@@ -2,12 +2,18 @@ const Membership = require('../models/Membership');
 const AppError = require('../utils/appError');
 const { generateReceipt } = require('../utils/receiptGenerator');
 
-async function activateMembership({ user, plan, startDate = new Date(), durationDays = plan.duration, payment }) {
+async function activateMembership({ user, plan, startDate = new Date(), durationDays = plan.duration, payment, allowPlanSwitch = false }) {
   const now = new Date();
   await Membership.updateMany(
     { user: user._id, status: 'active', endDate: { $lte: now } },
     { $set: { status: 'expired' } }
   );
+  if (allowPlanSwitch) {
+    await Membership.updateMany(
+      { user: user._id, status: 'active', endDate: { $gt: now } },
+      { $set: { status: 'expired' } }
+    );
+  }
   if (await Membership.exists({ user: user._id, status: 'active', endDate: { $gt: now } })) {
     throw new AppError('An active membership already exists', 409);
   }

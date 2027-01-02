@@ -55,8 +55,13 @@ exports.createOrder = asyncHandler(async (req, res) => {
     { user: req.user._id, status: 'active', endDate: { $lte: now } },
     { $set: { status: 'expired' } }
   );
-  if (await Membership.exists({ user: req.user._id, status: 'active', endDate: { $gt: now } })) {
-    throw new AppError('An active membership already exists', 409);
+  const activeMembership = await Membership.findOne({
+    user: req.user._id,
+    status: 'active',
+    endDate: { $gt: now }
+  });
+  if (activeMembership && String(activeMembership.plan) === String(plan._id)) {
+    throw new AppError('This is already your active membership plan', 409);
   }
 
   const pendingPayment = await Payment.findOne({ user: req.user._id, status: 'created' });
@@ -182,13 +187,6 @@ exports.testNetBanking = asyncHandler(async (req, res) => {
     throw new AppError('This payment has already been processed', 409);
   }
 
-  const activeMembership = await Membership.exists({
-    user: req.user._id,
-    status: 'active',
-    endDate: { $gt: new Date() }
-  });
-  if (activeMembership) throw new AppError('An active membership already exists', 409);
-
   const plan = await Plan.findById(paymentRecord.plan);
   if (!plan) throw new AppError('The purchased plan is no longer available', 409);
 
@@ -199,7 +197,8 @@ exports.testNetBanking = asyncHandler(async (req, res) => {
     user: req.user,
     plan,
     durationDays: paymentRecord.durationDays,
-    payment: paymentRecord
+    payment: paymentRecord,
+    allowPlanSwitch: true
   });
   paymentRecord.status = 'paid';
   paymentRecord.membership = membership._id;
@@ -257,13 +256,6 @@ exports.verifyPayment = asyncHandler(async (req, res) => {
 
   let membership = await Membership.findOne({ payment: paymentRecord._id }).populate('plan');
   if (!membership) {
-    const activeMembership = await Membership.exists({
-      user: req.user._id,
-      status: 'active',
-      endDate: { $gt: new Date() }
-    });
-    if (activeMembership) throw new AppError('An active membership already exists', 409);
-
     const plan = await Plan.findById(paymentRecord.plan);
     if (!plan) throw new AppError('The purchased plan is no longer available', 409);
     try {
@@ -271,7 +263,8 @@ exports.verifyPayment = asyncHandler(async (req, res) => {
         user: req.user,
         plan,
         durationDays: paymentRecord.durationDays,
-        payment: paymentRecord
+        payment: paymentRecord,
+        allowPlanSwitch: true
       });
     } catch (error) {
       if (error.code !== 11000) throw error;

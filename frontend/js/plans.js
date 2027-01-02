@@ -19,7 +19,8 @@
       const isCurrentPlan = String(membershipState.activeMembership.plan?._id || membershipState.activeMembership.plan) === String(plan._id);
       action = isCurrentPlan
         ? '<button class="button button-outline" type="button" disabled>Current membership</button>'
-        : '<button class="button button-outline" type="button" disabled>Available after this plan ends</button>';
+        : `<button class="button button-primary" type="button" data-activate-plan="${app.escapeHTML(plan._id)}">Switch plan <span>→</span></button>
+           <button class="button button-outline netbanking-button" type="button" data-netbanking="${app.escapeHTML(plan._id)}">Net Banking <span>→</span></button>`;
     } else if (user?.role === "member") {
       const pendingPayment = membershipState.pendingPayment;
       if (pendingPayment && pendingPayment.planId === plan._id) {
