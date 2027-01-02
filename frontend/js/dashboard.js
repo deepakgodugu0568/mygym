@@ -507,6 +507,7 @@
       app.setButtonLoading(button, false);
       resetAdminForm(form);
       await loadAdminData();
+      app.setMessage("admin-message", result.message || "Changes saved.", "success");
     } catch (error) {
       app.setMessage("admin-message", error.message, "error");
     } finally {
