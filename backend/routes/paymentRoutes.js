@@ -8,7 +8,7 @@ const validateRequest = require('../utils/validators');
 const router = express.Router();
 router.use(protect);
 
-router.get('/health', authorize('admin'), paymentController.health);
+router.get('/health', authorize('admin', 'member'), paymentController.health);
 
 router.get('/pending', authorize('member'), paymentController.pending);
 router.post('/orders',

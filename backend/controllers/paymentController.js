@@ -106,7 +106,7 @@ exports.createOrder = asyncHandler(async (req, res) => {
     throw new AppError(
       liveMode
         ? 'Razorpay live payments could not be started. Confirm that live mode is activated and the live API key pair is configured correctly.'
-        : 'Could not create a payment order with Razorpay. Check your API keys and try again.',
+        : `Razorpay rejected the configured API keys: ${detail}`,
       502
     );
   }
