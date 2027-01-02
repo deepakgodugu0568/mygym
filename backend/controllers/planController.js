@@ -6,8 +6,15 @@ const AppError = require('../utils/appError');
 
 exports.create = asyncHandler(async (req, res) => {
   const { name, description, price, duration, features, status } = req.body;
-  const plan = await Plan.create({ name, description, price, duration, features, status });
-  res.status(201).json({ success: true, message: 'Plan created', data: { plan } });
+  try {
+    const plan = await Plan.create({ name, description, price, duration, features, status });
+    res.status(201).json({ success: true, message: 'Plan created', data: { plan } });
+  } catch (error) {
+    if (error.code === 11000) {
+      throw new AppError('A plan with this name already exists', 409);
+    }
+    throw error;
+  }
 });
 
 exports.list = asyncHandler(async (req, res) => {

@@ -254,27 +254,35 @@
 
   async function loadAdminData() {
     app.setMessage("admin-message", "Refreshing gym data…");
-    try {
-      const [users, trainers, activePlans, inactivePlans, classes, bookings, attendance] = await Promise.all([
-        app.api("/users"),
-        app.api("/trainers"),
-        app.api("/plans?status=active"),
-        app.api("/plans?status=inactive"),
-        app.api("/classes"),
-        app.api("/bookings"),
-        app.api("/attendance")
-      ]);
-      adminState.users = users.data.users || [];
-      adminState.trainers = trainers.data.trainers || [];
-      adminState.plans = [...(activePlans.data.plans || []), ...(inactivePlans.data.plans || [])];
-      adminState.classes = classes.data.classes || [];
-      adminState.bookings = bookings.data.bookings || [];
-      adminState.attendance = attendance.data.attendance || [];
-      renderAdminTables();
-      app.setMessage("admin-message", "Gym data is up to date.", "success");
-    } catch (error) {
-      app.setMessage("admin-message", error.message, "error");
-    }
+    const requests = await Promise.allSettled([
+      app.api("/users"),
+      app.api("/trainers"),
+      app.api("/plans?status=active"),
+      app.api("/plans?status=inactive"),
+      app.api("/classes"),
+      app.api("/bookings"),
+      app.api("/attendance")
+    ]);
+    const [users, trainers, activePlans, inactivePlans, classes, bookings, attendance] = requests;
+    adminState.users = users.status === "fulfilled" ? users.value.data.users || [] : [];
+    adminState.trainers = trainers.status === "fulfilled" ? trainers.value.data.trainers || [] : [];
+    adminState.plans = [
+      ...(activePlans.status === "fulfilled" ? activePlans.value.data.plans || [] : []),
+      ...(inactivePlans.status === "fulfilled" ? inactivePlans.value.data.plans || [] : [])
+    ];
+    adminState.classes = classes.status === "fulfilled" ? classes.value.data.classes || [] : [];
+    adminState.bookings = bookings.status === "fulfilled" ? bookings.value.data.bookings || [] : [];
+    adminState.attendance = attendance.status === "fulfilled" ? attendance.value.data.attendance || [] : [];
+    renderAdminTables();
+
+    const failures = requests.filter((response) => response.status === "rejected");
+    app.setMessage(
+      "admin-message",
+      failures.length
+        ? `Gym data partially refreshed. ${failures.map((failure) => failure.reason.message).join(" ")}`
+        : "Gym data is up to date.",
+      failures.length ? "error" : "success"
+    );
   }
 
   function resetAdminForm(form) {
@@ -418,11 +426,24 @@
     document.getElementById("plan-form").addEventListener("submit", async (event) => {
       event.preventDefault();
       const form = event.currentTarget;
+      if (!form.reportValidity()) return;
       const id = document.getElementById("plan-id").value;
+      const price = Number(document.getElementById("plan-price").value);
+      const duration = Number(document.getElementById("plan-duration").value);
+      if (!Number.isFinite(price) || price < 1) {
+        app.setMessage("admin-message", "Plan price must be at least ₹1.", "error");
+        document.getElementById("plan-price").focus();
+        return;
+      }
+      if (!Number.isInteger(duration) || duration < 1) {
+        app.setMessage("admin-message", "Plan duration must be at least 1 day.", "error");
+        document.getElementById("plan-duration").focus();
+        return;
+      }
       const body = {
         name: document.getElementById("plan-name").value.trim(),
-        price: Number(document.getElementById("plan-price").value),
-        duration: Number(document.getElementById("plan-duration").value),
+        price,
+        duration,
         status: document.getElementById("plan-status").value,
         description: document.getElementById("plan-description").value.trim(),
         features: document.getElementById("plan-features").value.split("\n").map((item) => item.trim()).filter(Boolean)
