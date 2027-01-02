@@ -1,5 +1,4 @@
 const Plan = require('../models/Plan');
-const Membership = require('../models/Membership');
 const Payment = require('../models/Payment');
 const asyncHandler = require('../utils/asyncHandler');
 const AppError = require('../utils/appError');
@@ -42,10 +41,12 @@ exports.update = asyncHandler(async (req, res) => {
 exports.remove = asyncHandler(async (req, res) => {
   const plan = await Plan.findById(req.params.id);
   if (!plan) throw new AppError('Plan not found', 404);
-  if (await Payment.exists({ plan: plan._id, status: 'created' })) {
-    throw new AppError('Plan has a pending payment checkout and cannot be deleted yet', 409);
+  if (plan.status === 'inactive') {
+    return res.json({ success: true, message: 'Plan is already unavailable' });
   }
-  if (await Membership.exists({ plan: plan._id })) throw new AppError('Plan is referenced by memberships and cannot be deleted', 409);
-  await plan.deleteOne();
-  res.json({ success: true, message: 'Plan deleted' });
+
+  await Payment.deleteMany({ plan: plan._id, status: 'created' });
+  plan.status = 'inactive';
+  await plan.save();
+  res.json({ success: true, message: 'Plan deleted and removed from available memberships' });
 });
