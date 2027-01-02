@@ -18,6 +18,33 @@ function orderResponse(payment, keyId) {
   };
 }
 
+function gatewayErrorDetail(error) {
+  return error.error?.description
+    || error.error?.reason
+    || error.description
+    || error.message
+    || 'Unknown Razorpay error';
+}
+
+exports.health = asyncHandler(async (_req, res) => {
+  const { keyId, client } = createRazorpayClient();
+  try {
+    await client.payments.all({ count: 1 });
+  } catch (error) {
+    const description = gatewayErrorDetail(error);
+    console.error('Razorpay credential health check failed:', description);
+    throw new AppError('Razorpay credentials are not accepted by the gateway', 502);
+  }
+  res.json({
+    success: true,
+    message: 'Razorpay credentials are accepted',
+    data: {
+      mode: /^rzp_test_/i.test(keyId) ? 'test' : 'live',
+      keyConfigured: true
+    }
+  });
+});
+
 exports.createOrder = asyncHandler(async (req, res) => {
   const { keyId, client } = createRazorpayClient();
   const plan = await Plan.findOne({ _id: req.body.plan, status: 'active' });
@@ -34,13 +61,20 @@ exports.createOrder = asyncHandler(async (req, res) => {
 
   const pendingPayment = await Payment.findOne({ user: req.user._id, status: 'created' });
   if (pendingPayment) {
-    if (String(pendingPayment.plan) !== String(plan._id)) {
+    const orderAgeMs = Date.now() - pendingPayment.createdAt.getTime();
+    if (orderAgeMs > 30 * 60 * 1000) {
       await Payment.deleteOne({ _id: pendingPayment._id, status: 'created' });
+    }
+  }
+  const pendingPaymentAfterCleanup = await Payment.findOne({ user: req.user._id, status: 'created' });
+  if (pendingPaymentAfterCleanup) {
+    if (String(pendingPaymentAfterCleanup.plan) !== String(plan._id)) {
+      await Payment.deleteOne({ _id: pendingPaymentAfterCleanup._id, status: 'created' });
     } else {
       return res.json({
         success: true,
         message: 'Continue your pending checkout',
-        data: { order: orderResponse(pendingPayment, keyId) }
+        data: { order: orderResponse(pendingPaymentAfterCleanup, keyId) }
       });
     }
   }
@@ -61,8 +95,15 @@ exports.createOrder = asyncHandler(async (req, res) => {
       notes: { memberId: String(req.user._id), planId: String(plan._id) }
     });
   } catch (error) {
-    console.error('Razorpay order creation failed:', error.message);
-    throw new AppError('Could not create a payment order with Razorpay. Check your API keys and try again.', 502);
+    const detail = gatewayErrorDetail(error);
+    console.error('Razorpay order creation failed:', detail);
+    const liveMode = /^rzp_live_/i.test(process.env.RAZORPAY_KEY_ID || '');
+    throw new AppError(
+      liveMode
+        ? 'Razorpay live payments could not be started. Confirm that live mode is activated and the live API key pair is configured correctly.'
+        : 'Could not create a payment order with Razorpay. Check your API keys and try again.',
+      502
+    );
   }
   if (razorpayOrder.amount !== amountPaise || razorpayOrder.currency !== 'INR') {
     throw new AppError('Razorpay returned an order that does not match the requested amount', 502);

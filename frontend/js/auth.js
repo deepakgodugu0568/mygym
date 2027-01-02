@@ -57,15 +57,17 @@
 
     app.setButtonLoading(button, true, "Creating account…");
     try {
-      await app.api("/auth/register", {
+      const result = await app.api("/auth/register", {
         method: "POST",
         body,
         auth: false,
         skipAuthRedirect: true
       });
-      app.setMessage(message, "Your account is ready. Taking you to sign in…", "success");
+      app.saveSession(result.data.token, result.data.user);
+      app.setMessage(message, "Your account is ready. Taking you to your membership plans…", "success");
       registerForm.reset();
-      setTimeout(() => { location.href = "login.html"; }, 1100);
+      const next = new URLSearchParams(location.search).get("next");
+      setTimeout(() => { location.href = next === "plans.html" ? "plans.html" : app.loginDestination(result.data.user); }, 1100);
     } catch (error) {
       const detail = error.details?.map((item) => item.message).filter(Boolean).join(" ");
       app.setMessage(message, detail ? `${error.message}: ${detail}` : error.message, "error");
@@ -75,5 +77,11 @@
 
   if (document.body.dataset.page === "login" && new URLSearchParams(location.search).has("expired")) {
     app.setMessage("auth-message", "Your session ended. Please sign in again.", "error");
+  }
+
+  const next = new URLSearchParams(location.search).get("next");
+  if (next) {
+    document.getElementById("register-link")?.setAttribute("href", `register.html?next=${encodeURIComponent(next)}`);
+    document.getElementById("login-link")?.setAttribute("href", `login.html?next=${encodeURIComponent(next)}`);
   }
 })();
